@@ -165,17 +165,20 @@ def train_bundle(args):
     return {key: bundle[key] for key in ("schema_version", "model_id", "train_count")}
 
 
-def predict_one(args):
-    bundle = joblib.load(args.bundle)
+def load_predictor(bundle_path, model_path, config_path):
+    bundle = joblib.load(bundle_path)
     if bundle.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("unsupported final-model bundle schema")
-    if sha256(args.model) != bundle["encoder"]["model_sha256"]:
+    if sha256(model_path) != bundle["encoder"]["model_sha256"]:
         raise ValueError("AVES model checksum does not match the final bundle")
-    if sha256(args.config) != bundle["encoder"]["config_sha256"]:
+    if sha256(config_path) != bundle["encoder"]["config_sha256"]:
         raise ValueError("AVES config checksum does not match the final bundle")
-    audio = read_audio(args.audio)
-    breed = checked_breed(args.breed)
-    encoder = load_aves(args.config, args.model)
+    return bundle, load_aves(config_path, model_path)
+
+
+def predict_audio(audio, breed, bundle, encoder):
+    """Apply the frozen heads to a mono, 16 kHz waveform already in memory."""
+    breed = checked_breed(breed)
     features = {
         "arousal": aves_feature(audio, breed, encoder),
         "valence": acoustic_feature(audio, breed),
@@ -191,9 +194,8 @@ def predict_one(args):
             "score_distribution": dict(zip(record["labels"], distribution.tolist())),
             "status": "research_output_only",
         }
-    output = {
+    return {
         "model_id": bundle["model_id"],
-        "audio": str(Path(args.audio)),
         "breed": breed,
         "predictions": predictions,
         "warning": (
@@ -201,6 +203,12 @@ def predict_one(args):
             "the strict validated confidence policy abstained on all official-test clips."
         ),
     }
+
+
+def predict_one(args):
+    bundle, encoder = load_predictor(args.bundle, args.model, args.config)
+    audio = read_audio(args.audio)
+    output = {"audio": str(Path(args.audio)), **predict_audio(audio, args.breed, bundle, encoder)}
     if args.output:
         path = Path(args.output)
         if path.exists():

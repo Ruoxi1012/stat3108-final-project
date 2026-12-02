@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore research predictions for short Husky and Shiba Inu vocalizations.">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <title>Bark Beyond Identity</title>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="masthead">
+        <a class="brand" href="/" aria-label="Bark Beyond Identity home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> BARK BEYOND IDENTITY</a>
+        <span class="course">STAT UN3108 · Research demo</span>
+      </div>
+      <div class="hero-copy">
+        <h1>What’s in<br> a <em>bark?</em></h1>
+        <div class="hero-aside">
+          <p>Hear a bark. See how our model labels its intensity and affective tone.</p>
+          <span>For Siberian Huskies and Shiba Inus</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="workspace">
+      <section class="panel" aria-labelledby="recording-heading">
+        <h2 id="recording-heading">Your recording</h2>
+        <p class="intro">Choose a short clip with one dog barking.</p>
+        <form id="analysis-form">
+          <label class="drop" for="recording" id="drop-zone">
+            <input id="recording" type="file" accept=".wav,audio/wav,audio/x-wav" aria-describedby="upload-hint">
+            <span class="upload-mark" aria-hidden="true">+</span>
+            <strong id="file-name">Choose a WAV file</strong>
+            <span id="upload-hint">Drag and drop · Up to 15 seconds and 8 MB</span>
+          </label>
+          <div class="audio-preview" id="preview" hidden>
+            <canvas id="waveform" height="60" aria-hidden="true"></canvas>
+            <audio id="player" aria-label="Preview your recording" controls preload="metadata"></audio>
+          </div>
+          <label class="field-label" for="breed">Dog breed</label>
+          <select id="breed" required>
+            <option value="">Select a breed</option>
+            <option value="husky">Siberian Husky</option>
+            <option value="shiba">Shiba Inu</option>
+          </select>
+          <button id="analyze" type="submit" disabled>Analyze recording</button>
+          <p class="form-notice" id="error" role="alert" hidden></p>
+        </form>
+        <p class="privacy">This demo processes your upload in memory. It does not save the file.</p>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-heading">
+        <h2 id="results-heading">Model results</h2>
+        <p id="status" role="status" class="intro">Choose a recording and breed to get started.</p>
+        <div id="result-list">
+          <article class="result" data-target="arousal">
+            <div class="result-title"><div><h3>Arousal</h3><p>Intensity of the vocalization</p></div><strong class="prediction">—</strong></div>
+            <div class="scores"></div>
+          </article>
+          <article class="result" data-target="valence">
+            <div class="result-title"><div><h3>Valence</h3><p>Affective tone of the vocalization</p></div><strong class="prediction">—</strong></div>
+            <div class="scores"></div>
+          </article>
+        </div>
+        <p class="interpretation"><strong>Research use.</strong> Scores are uncalibrated. They reflect patterns learned from behavior and context annotations. The model has no validated reliability estimate for your recording.</p>
+      </section>
+    </div>
+    <footer><span>Bark Beyond Identity · Ruoxi Zhao and Cici Zeng</span><a href="https://github.com/Ruoxi1012/stat3108-final-project">Project on GitHub</a></footer>
+  </main>
+</body>
+</html>
