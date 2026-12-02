@@ -4,6 +4,11 @@ const byId = (id) => document.getElementById(id);
 const fileInput = byId("recording");
 const breed = byId("breed");
 const button = byId("analyze");
+const recordButton = byId("record-toggle");
+const recordLabel = byId("record-label");
+const recordHint = byId("record-hint");
+const recordTimer = byId("record-timer");
+const uploadOptions = byId("upload-options");
 const status = byId("status");
 const errorBox = byId("error");
 const drop = byId("drop-zone");
@@ -12,20 +17,42 @@ const player = byId("player");
 const canvas = byId("waveform");
 const cards = [...document.querySelectorAll("[data-target]")];
 const maxBytes = 8 * 1024 * 1024;
+const maxSeconds = 15;
+const recordingRate = 16000;
+const Decoder = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && Decoder);
 
 let selectedFile = null;
 let previewUrl = null;
 let previewSamples = null;
-let busy = false;
+let phase = "idle";
+let recording = null;
+let needsAnalysis = false;
 
 function setError(message = "") {
   errorBox.textContent = message;
   errorBox.hidden = !message;
 }
 
-function updateButton() {
-  button.disabled = busy || !selectedFile || !breed.value;
-  button.textContent = busy ? "Analyzing…" : "Analyze recording";
+function updateControls() {
+  const recordingNow = phase === "recording";
+  const idle = phase === "idle";
+  breed.disabled = fileInput.disabled = !idle;
+  button.hidden = !selectedFile || !needsAnalysis;
+  button.disabled = !idle || !selectedFile || !breed.value;
+  button.textContent = phase === "analyzing" ? "Analyzing…" : "Analyze recording";
+  recordButton.disabled = !recordingNow && (!idle || !canRecord || !breed.value);
+  recordButton.dataset.recording = String(recordingNow);
+  recordTimer.hidden = !recordingNow;
+  recordLabel.textContent = ({
+    idle: "Start recording", opening: "Waiting for microphone…", recording: "Stop & analyze",
+    preparing: "Preparing recording…", analyzing: "Analyzing…",
+  })[phase];
+  recordHint.textContent = !canRecord
+    ? "Microphone recording is unavailable here. You can upload a WAV instead."
+    : recordingNow ? "Tap again to send the clip. Recording stops automatically at 15 seconds."
+      : breed.value ? "Tap to start. The clip is sent for analysis when you stop."
+        : "Choose a breed to start recording.";
 }
 
 function clearResults(message) {
@@ -88,7 +115,7 @@ async function loadWaveform(file, url) {
   }
 }
 
-function selectFile(file) {
+function selectFile(file, label = null) {
   setError();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = null;
@@ -97,6 +124,7 @@ function selectFile(file) {
   player.removeAttribute("src");
   player.load();
   selectedFile = null;
+  needsAnalysis = false;
   byId("file-name").textContent = "Choose a WAV file";
   clearResults("Choose a recording and breed to get started.");
 
@@ -105,7 +133,9 @@ function selectFile(file) {
     setError("Choose a non-empty .wav file up to 8 MB.");
   } else if (file) {
     selectedFile = file;
-    byId("file-name").textContent = file.name;
+    needsAnalysis = true;
+    byId("file-name").textContent = label ? "Choose a WAV file" : file.name;
+    byId("preview-label").textContent = label || file.name;
     previewUrl = URL.createObjectURL(file);
     player.src = previewUrl;
     preview.hidden = false;
@@ -113,7 +143,128 @@ function selectFile(file) {
     void loadWaveform(file, previewUrl);
     clearResults(breed.value ? "Ready to analyze your recording." : "Select the breed to continue.");
   }
-  updateButton();
+  updateControls();
+}
+
+function encodeMonoWav(audio) {
+  const sampleCount = Math.min(audio.length, recordingRate * maxSeconds);
+  if (sampleCount < recordingRate / 4) throw new Error("Try recording for at least a quarter of a second.");
+  const bytes = new ArrayBuffer(44 + 2 * sampleCount);
+  const wav = new DataView(bytes);
+  const writeTag = (offset, tag) => {
+    for (let index = 0; index < tag.length; index++) wav.setUint8(offset + index, tag.charCodeAt(index));
+  };
+  writeTag(0, "RIFF");
+  wav.setUint32(4, bytes.byteLength - 8, true);
+  writeTag(8, "WAVE");
+  writeTag(12, "fmt ");
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true); // Linear PCM.
+  wav.setUint16(22, 1, true); // One channel.
+  wav.setUint32(24, recordingRate, true);
+  wav.setUint32(28, recordingRate * 2, true);
+  wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true);
+  writeTag(36, "data");
+  wav.setUint32(40, sampleCount * 2, true);
+  const channels = Array.from({ length: audio.numberOfChannels }, (_, index) => audio.getChannelData(index));
+  for (let index = 0; index < sampleCount; index++) {
+    let sample = 0;
+    for (const channel of channels) sample += channel[index];
+    sample = Math.max(-1, Math.min(1, sample / channels.length));
+    wav.setInt16(44 + 2 * index, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+  }
+  return new File([bytes], "microphone-recording.wav", { type: "audio/wav" });
+}
+
+function releaseMicrophone(session) {
+  clearTimeout(session.limit);
+  clearInterval(session.clock);
+  session.stream?.getTracks().forEach((track) => track.stop());
+}
+
+function micError(message, session) {
+  releaseMicrophone(session);
+  if (recording !== session) return;
+  recording = null;
+  phase = "idle";
+  clearResults("Record a clip or upload a WAV to try again.");
+  setError(message);
+  updateControls();
+}
+
+function stopRecording(session) {
+  if (recording !== session || phase !== "recording") return;
+  phase = "preparing";
+  clearTimeout(session.limit);
+  clearInterval(session.clock);
+  status.textContent = "Preparing your recording…";
+  updateControls();
+  if (session.recorder.state !== "inactive") session.recorder.stop();
+}
+
+async function finishRecording(session) {
+  releaseMicrophone(session);
+  if (recording !== session) return;
+  phase = "preparing";
+  status.textContent = "Preparing your recording…";
+  updateControls();
+  try {
+    const clip = new Blob(session.chunks, { type: session.recorder.mimeType });
+    if (!clip.size) throw new Error("The microphone did not return any audio.");
+    const decoder = new Decoder(1, 1, recordingRate);
+    const decoded = await decoder.decodeAudioData(await clip.arrayBuffer());
+    if (recording !== session) return;
+    const wav = encodeMonoWav(decoded);
+    recording = null;
+    phase = "idle";
+    selectFile(wav, "Microphone recording");
+    await analyze();
+  } catch (error) {
+    micError(error.name === "EncodingError" ? "This recording could not be decoded. Try again or upload a WAV." : error.message, session);
+  }
+}
+
+async function startRecording() {
+  if (!canRecord || !breed.value || phase !== "idle") return;
+  const session = { chunks: [] };
+  recording = session;
+  phase = "opening";
+  fileInput.value = "";
+  selectFile(null);
+  status.textContent = "Waiting for microphone permission…";
+  try {
+    session.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    if (recording !== session) {
+      releaseMicrophone(session);
+      return;
+    }
+    const recorder = new MediaRecorder(session.stream);
+    session.recorder = recorder;
+    recorder.addEventListener("dataavailable", (event) => {
+      if (event.data.size) session.chunks.push(event.data);
+    });
+    recorder.addEventListener("stop", () => { void finishRecording(session); }, { once: true });
+    recorder.addEventListener("error", () => micError("Recording stopped unexpectedly. Please try again.", session), { once: true });
+    recorder.start();
+    phase = "recording";
+    status.textContent = "Recording…";
+    recordTimer.textContent = "0:00";
+    const started = performance.now();
+    session.clock = setInterval(() => {
+      const seconds = Math.min(maxSeconds, Math.floor((performance.now() - started) / 1000));
+      recordTimer.textContent = `0:${String(seconds).padStart(2, "0")}`;
+    }, 100);
+    session.limit = setTimeout(() => stopRecording(session), maxSeconds * 1000);
+    updateControls();
+  } catch (error) {
+    let message = "Could not start recording. Try again or upload a WAV.";
+    if (error.name === "NotAllowedError") message = "Microphone access was blocked. Allow it in your browser or upload a WAV.";
+    if (error.name === "NotFoundError") message = "No microphone was found. Connect one or upload a WAV.";
+    micError(message, session);
+  }
 }
 
 function displayResults(result) {
@@ -143,46 +294,70 @@ function displayResults(result) {
 fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
 breed.addEventListener("change", () => {
   setError();
-  clearResults(selectedFile && breed.value ? "Ready to analyze your recording." : "Choose a recording and breed to get started.");
-  updateButton();
+  needsAnalysis = Boolean(selectedFile);
+  clearResults(selectedFile && breed.value ? "Ready to analyze your recording." : "Choose a breed and record or upload a clip.");
+  updateControls();
 });
 drop.addEventListener("dragover", (event) => {
   event.preventDefault();
-  if (!busy) drop.classList.add("dragging");
+  if (phase === "idle") drop.classList.add("dragging");
 });
 drop.addEventListener("dragleave", () => drop.classList.remove("dragging"));
 drop.addEventListener("drop", (event) => {
   event.preventDefault();
   drop.classList.remove("dragging");
-  if (busy || !event.dataTransfer.files.length) return;
+  if (phase !== "idle" || !event.dataTransfer.files.length) return;
   fileInput.value = "";
   selectFile(event.dataTransfer.files[0]);
 });
-new ResizeObserver(drawWaveform).observe(canvas);
+if (window.ResizeObserver) new ResizeObserver(drawWaveform).observe(canvas);
 
-byId("analysis-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (button.disabled) return;
+async function analyze() {
+  if (phase !== "idle" || !selectedFile || !breed.value) return;
   setError();
   clearResults("Analyzing your recording…");
-  busy = true;
-  fileInput.disabled = breed.disabled = true;
-  updateButton();
+  phase = "analyzing";
+  updateControls();
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 45000);
   try {
     const response = await fetch(`/api/predict?breed=${encodeURIComponent(breed.value)}`, {
       method: "POST",
       headers: { "Content-Type": "audio/wav" },
       body: selectedFile,
-      signal: AbortSignal.timeout(45000),
+      signal: timeout.signal,
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "The demo is temporarily unavailable.");
     displayResults(result);
+    needsAnalysis = false;
   } catch (error) {
     clearResults("Analysis could not finish.");
-    setError(error.name === "TimeoutError" ? "The analysis took too long. Try again." : error.message);
+    setError(error.name === "AbortError" ? "The analysis took too long. Try again." : error.message);
   } finally {
-    busy = fileInput.disabled = breed.disabled = false;
-    updateButton();
+    clearTimeout(timer);
+    phase = "idle";
+    updateControls();
+  }
+}
+
+recordButton.addEventListener("click", () => {
+  if (phase === "recording") stopRecording(recording);
+  else {
+    uploadOptions.open = false;
+    void startRecording();
   }
 });
+byId("analysis-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void analyze();
+});
+window.addEventListener("pagehide", () => {
+  if (!recording) return;
+  releaseMicrophone(recording);
+  recording = null;
+  phase = "idle";
+  clearResults("Choose a breed and record or upload a clip.");
+  updateControls();
+});
+updateControls();

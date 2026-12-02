@@ -29,33 +29,43 @@
     <div class="workspace">
       <section class="panel" aria-labelledby="recording-heading">
         <h2 id="recording-heading">Your recording</h2>
-        <p class="intro">Choose a short clip with one dog barking.</p>
+        <p class="intro">Record a short clip with one dog barking.</p>
         <form id="analysis-form">
-          <label class="drop" for="recording" id="drop-zone">
-            <input id="recording" type="file" accept=".wav,audio/wav,audio/x-wav" aria-describedby="upload-hint">
-            <span class="upload-mark" aria-hidden="true">+</span>
-            <strong id="file-name">Choose a WAV file</strong>
-            <span id="upload-hint">Drag and drop · Up to 15 seconds and 8 MB</span>
-          </label>
-          <div class="audio-preview" id="preview" hidden>
-            <canvas id="waveform" height="60" aria-hidden="true"></canvas>
-            <audio id="player" aria-label="Preview your recording" controls preload="metadata"></audio>
-          </div>
           <label class="field-label" for="breed">Dog breed</label>
           <select id="breed" required>
             <option value="">Select a breed</option>
             <option value="husky">Siberian Husky</option>
             <option value="shiba">Shiba Inu</option>
           </select>
-          <button id="analyze" type="submit" disabled>Analyze recording</button>
+          <button class="record-button" id="record-toggle" type="button" aria-describedby="record-hint" disabled>
+            <span class="record-mark" aria-hidden="true"></span>
+            <span id="record-label">Start recording</span>
+            <span id="record-timer" aria-hidden="true" hidden>0:00</span>
+          </button>
+          <p class="record-hint" id="record-hint">Choose a breed to start. The clip is sent for analysis when you stop.</p>
+          <details id="upload-options">
+            <summary>Upload a WAV instead</summary>
+            <label class="drop" for="recording" id="drop-zone">
+              <input id="recording" type="file" accept=".wav,audio/wav,audio/x-wav" aria-describedby="upload-hint">
+              <span class="upload-mark" aria-hidden="true">+</span>
+              <strong id="file-name">Choose a WAV file</strong>
+              <span id="upload-hint">Drag and drop · Up to 15 seconds and 8 MB</span>
+            </label>
+          </details>
+          <div class="audio-preview" id="preview" hidden>
+            <p id="preview-label">Recording preview</p>
+            <canvas id="waveform" height="60" aria-hidden="true"></canvas>
+            <audio id="player" aria-label="Preview your recording" controls preload="metadata"></audio>
+          </div>
+          <button id="analyze" type="submit" hidden disabled>Analyze recording</button>
           <p class="form-notice" id="error" role="alert" hidden></p>
         </form>
-        <p class="privacy">This demo processes your upload in memory. It does not save the file.</p>
+        <p class="privacy">The server processes each clip in memory and discards it after analysis.</p>
       </section>
 
       <section class="panel results" aria-labelledby="results-heading">
         <h2 id="results-heading">Model results</h2>
-        <p id="status" role="status" class="intro">Choose a recording and breed to get started.</p>
+        <p id="status" role="status" class="intro">Choose a breed and record or upload a clip.</p>
         <div id="result-list">
           <article class="result" data-target="arousal">
             <div class="result-title"><div><h3>Arousal</h3><p>Intensity of the vocalization</p></div><strong class="prediction">—</strong></div>

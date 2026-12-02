@@ -12,11 +12,17 @@ shipped run records refer to the original checkout's manifest.
 python code/web_demo.py
 ```
 
-Open `http://127.0.0.1:8765`. Upload a mono or stereo WAV up to 15 seconds and
-8 MB, choose Siberian Husky or Shiba Inu, and click **Analyze recording**. The
-server converts supported 8–96 kHz recordings to 16 kHz mono and applies the
-existing AVES-bio and ExtraTrees heads. It handles uploads in memory and
-does not keep request logs. The displayed scores are uncalibrated.
+Open `http://127.0.0.1:8765`. Choose Siberian Husky or Shiba Inu, click
+**Start recording**, and grant microphone access if prompted. Click **Stop &
+analyze** to send the clip automatically. The browser also stops and sends
+after 15 seconds. For a saved recording or a blocked microphone, open
+**Upload a WAV instead**, choose a WAV up to 15 seconds and 8 MB, and click
+**Analyze recording**.
+
+The browser converts microphone audio to 16 kHz mono WAV. The server handles
+each clip in memory and applies the existing AVES-bio and ExtraTrees heads.
+The displayed scores are uncalibrated. Microphone access requires HTTPS
+for the public site. Local loopback also supports recording.
 
 ## Share a temporary demo
 
