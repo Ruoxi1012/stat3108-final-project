@@ -9,8 +9,9 @@ Team members: Ruoxi Zhao and Cici Zeng
 ## Live demo
 
 **[Open the Bark Beyond Identity demo](https://seeker-maiden-windsor-moderator.trycloudflare.com/)**.
-Upload a WAV up to 15 seconds and 8 MB, choose Siberian Husky or Shiba Inu,
-and select **Analyze recording** to see both research predictions.
+Choose Siberian Husky or Shiba Inu, then select **Start recording**.
+Select **Stop & analyze** to submit the clip and see both research predictions.
+For a prerecorded clip, use **Upload a WAV instead**.
 
 This temporary link requires both the demo server and its tunnel to be running. See the
 [presentation](poster/bark_beyond_identity_final_presentation.pdf) and

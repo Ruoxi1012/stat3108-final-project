@@ -55,8 +55,10 @@ improve official negative log-likelihood.
 
 Present the three findings. Open the
 [GitHub Live demo section](https://github.com/Ruoxi1012/stat3108-final-project#live-demo),
-upload one WAV, select the breed, and click **Analyze recording**. Show the
-arousal and valence outputs and explain that the scores are uncalibrated.
+select the breed, and click **Start recording**. Click **Stop & analyze** to
+submit the clip automatically. Show the arousal and valence outputs and explain
+that the scores are uncalibrated. Use **Upload a WAV instead** for a prerecorded
+clip.
 If the public site is offline, use the local browser app or the saved result
 in the demo runbook.
 

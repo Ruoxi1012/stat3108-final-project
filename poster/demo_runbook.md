@@ -3,9 +3,13 @@
 ## Browser walkthrough
 
 Open the [GitHub Live demo section](https://github.com/Ruoxi1012/stat3108-final-project#live-demo)
-and follow the current demo link. Upload a WAV up to 15 seconds and 8 MB,
-select Siberian Husky or Shiba Inu, and click **Analyze recording**. Show the
-two predicted labels and explain that the class scores are uncalibrated.
+and follow the current demo link. Select Siberian Husky or Shiba Inu, click
+**Start recording**, and allow microphone access if prompted. Click **Stop &
+analyze** to submit the clip automatically. Show the two predicted labels and
+explain that the class scores are uncalibrated.
+
+For a prerecorded clip, select **Upload a WAV instead** and use a WAV up to
+15 seconds and 8 MB.
 
 If the public link is offline, start the app locally with
 `python code/web_demo.py` and open `http://127.0.0.1:8765`. The same model
