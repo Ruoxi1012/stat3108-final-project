@@ -6,6 +6,18 @@ STAT UN3108 Applied Deep Learning and AI Final Project, Fall 2026
 
 Team members: Ruoxi Zhao and Cici Zeng
 
+## Live demo
+
+**[Open the Bark Beyond Identity demo](https://treat-continuous-films-trademark.trycloudflare.com/)**.
+Upload a WAV up to 15 seconds and 8 MB, choose Siberian Husky or Shiba Inu,
+and select **Analyze recording** to see both research predictions.
+
+The current link is available while the demo host is running. See the
+[presentation](poster/bark_beyond_identity_final_presentation.pdf) and
+[two-page report](report/bark_beyond_identity_2page_report.pdf).
+The [web demo source and setup guide](https://github.com/Ruoxi1012/stat3108-final-project/blob/ruoxi/honest-baselines/web_demo/README.md)
+explain how to run it locally.
+
 ## Project overview
 
 Can a model infer affect-related information from a short dog vocalization, or is it mainly memorizing the dog, breed, recording source, or background? We will study audio-only prediction of **arousal** (low, medium, high) and **valence** (negative, neutral, positive) using the open EmotionalCanines dataset.
