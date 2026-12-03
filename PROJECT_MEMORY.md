@@ -1,6 +1,28 @@
 # STAT UN3108 Final Project - Durable Project Memory
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
+
+## Cici noise-augmentation training checkpoint (2026-12-03)
+
+- A new fixed MFCC/SVM clean-versus-augmented experiment trains on originals
+  plus 10/0 dB noise mixtures. Each source's total SVM weight stays one, C=0.01
+  stays fixed, and nine wind/rain/engine recordings have disjoint Freesound
+  source IDs and hashes across training, validation, and official testing.
+- The protocol and noise bank were committed before model fitting. The
+  validation decision was written before official inference: augmented arousal
+  qualifies (clean delta -0.001, mean noisy delta +0.080); valence fails
+  (clean delta -0.027, mean noisy delta -0.006).
+- On 200 official clips, mean noisy arousal F1 improves 0.356 to 0.445; the
+  +0.089 difference has a class-stratified clip-bootstrap interval +0.054 to
+  +0.123. Clean arousal improves 0.490 to 0.506. Valence mean noisy F1 changes
+  0.406 to 0.396, with a difference interval including zero.
+- `results/cici_noise_augmentation/` contains 12,292 per-clip validation/test
+  predictions, metrics, paired comparisons, noise/source provenance, frozen
+  selection, and the generated plot. Fitted classifiers stay local/ignored and
+  can be used through `code/predict_noise_robust.py` with hash checks.
+- These are uncalibrated MFCC/SVM study models. The AVES/ExtraTrees browser model
+  is not replaced. Arousal's clean point estimate still does not exceed AVES;
+  one held-out noise file per category cannot establish universal robustness.
 
 ## Cici stress-evaluation evidence checkpoint (2026-12-02, after integration review)
 

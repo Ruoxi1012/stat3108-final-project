@@ -248,3 +248,22 @@ see [the comparison](results/cici_stress_evaluation/comparison_to_report.md) for
 the declared new interval method and accurate attribution. This is a
 reproducibility contribution, not new test-set model selection or evidence of
 reliability across all dogs. Raw audio and generated WAVs remain ignored.
+
+
+## Background-noise training result (Cici, December 3)
+
+The [completed augmentation study](results/cici_noise_augmentation/README.md)
+compares the same MFCC/SVM trained on clean audio versus originals plus 10/0 dB
+mixtures, with separate wind/rain/engine source recordings for training,
+validation, and testing. The protocol was frozen before training and each
+augmented source kept one total unit of SVM training weight.
+
+On the 200 official clips, mean noisy **arousal macro F1 rises from 0.356 to
+0.445** (paired 95% interval for the +0.089 difference: +0.054 to +0.123).
+Clean arousal F1 changes from 0.490 to 0.506. Valence does not benefit: mean
+noisy F1 changes from 0.406 to 0.396. The validation-only rule selected
+augmented arousal and clean-only valence before official inference.
+
+This improves the baseline's measured noise robustness, not necessarily the
+AVES/ExtraTrees final model. See [interpretation and trained-model reuse](results/cici_noise_augmentation/INTERPRETATION.md)
+for the trade-offs and scope. No browser/demo model was replaced automatically.

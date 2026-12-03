@@ -176,3 +176,28 @@ and all findings, including negative enhancement outcomes. Run the new
 Git LFS. Choose fresh output and paired-audio directories for subsequent runs.
 `tests/test_stress_results.py` recomputes every checked-in F1 and paired delta
 from the prediction CSV without requiring audio downloads.
+
+
+## Train with separate background-noise sources
+
+The frozen protocol is in `research/noise_augmentation_protocol.md`. Run:
+
+```bash
+python code/noise_bank.py
+python code/noise_augmentation.py \
+  --manifest results/local/cici-audit/manifest.json \
+  --audit results/local/cici-audit/audit.json \
+  --bank research/noise_bank.json \
+  --noise-directory data/external/cici-noise-bank \
+  --output results/cici_noise_augmentation \
+  --local-output results/local/cici-noise-augmentation
+```
+
+Output directories must be fresh; choose new paths to repeat a run. The pinned
+noise-bank manifest is tracked; the nine WAVs remain ignored. The experiment
+writes validation selection before official inference, then refits both arms
+on eligible training sources and reports both arms on clean/held-out-noise test
+conditions. Each augmented source keeps the same total training weight as one
+clean source. Local joblib classifiers are reusable through
+`predict_noise_robust.py`; the interpretation document in the result directory
+explains hashes, expected audio format, and explicitly uncalibrated outputs.

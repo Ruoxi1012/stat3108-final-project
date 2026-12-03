@@ -1,0 +1,89 @@
+{
+  "revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "metadata_sha256": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246",
+  "files": [
+    {
+      "filename": "1-29532-A-16.wav",
+      "role": "train",
+      "category": "wind",
+      "fold": 1,
+      "src_file": "29532",
+      "sha256": "f7161457776ff69adbb903e870a3ecf532228a033de6896f25af2f4ce77c5f68",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/1-29532-A-16.wav"
+    },
+    {
+      "filename": "1-17367-A-10.wav",
+      "role": "train",
+      "category": "rain",
+      "fold": 1,
+      "src_file": "17367",
+      "sha256": "d732acd2e0c7c40405968010f49f250740c86998fc416eff2ed5330fc8c89dea",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/1-17367-A-10.wav"
+    },
+    {
+      "filename": "1-18527-A-44.wav",
+      "role": "train",
+      "category": "engine",
+      "fold": 1,
+      "src_file": "18527",
+      "sha256": "83eb3e6065246fd87d1acbbe414aa5bfb7c2081a57c188713cdc017819ffc38f",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/1-18527-A-44.wav"
+    },
+    {
+      "filename": "2-104952-A-16.wav",
+      "role": "validation",
+      "category": "wind",
+      "fold": 2,
+      "src_file": "104952",
+      "sha256": "d3f15c7eaac8332a48fb0aeb921d1b50ae8eba558928eaa4f7c30639018854df",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/2-104952-A-16.wav"
+    },
+    {
+      "filename": "2-101676-A-10.wav",
+      "role": "validation",
+      "category": "rain",
+      "fold": 2,
+      "src_file": "101676",
+      "sha256": "ef456a67e12d2e2c84513e9eb8bea769e343cd5e0bfe65a34dc96c526f260838",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/2-101676-A-10.wav"
+    },
+    {
+      "filename": "2-106014-A-44.wav",
+      "role": "validation",
+      "category": "engine",
+      "fold": 2,
+      "src_file": "106014",
+      "sha256": "b996815242ac0a881ee3f7e5f57f1c11e2254ae0c502014045e44c625e43afc2",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/2-106014-A-44.wav"
+    },
+    {
+      "filename": "5-117773-A-16.wav",
+      "role": "test",
+      "category": "wind",
+      "fold": 5,
+      "src_file": "117773",
+      "sha256": "d14a14512b9d39a4be54b218136bf188336f7798a193fd20623e4fdafa5fdf18",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/5-117773-A-16.wav"
+    },
+    {
+      "filename": "5-181766-A-10.wav",
+      "role": "test",
+      "category": "rain",
+      "fold": 5,
+      "src_file": "181766",
+      "sha256": "608fcc0bef32512e2a984c7d3d2cac8ea161f6337ec0056850a6d34f07f8db35",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/5-181766-A-10.wav"
+    },
+    {
+      "filename": "5-209992-A-44.wav",
+      "role": "test",
+      "category": "engine",
+      "fold": 5,
+      "src_file": "209992",
+      "sha256": "502bb337b61dfa4080eb22b9098a2b38f975c1544933187f530a5552eb7bd32d",
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/audio/5-209992-A-44.wav"
+    }
+  ],
+  "license": "ESC-50 CC BY-NC 3.0; source attribution fields from the pinned ESC-50 metadata",
+  "provenance": "https://github.com/karolpiczak/ESC-50; filenames retain original Freesound source IDs"
+}
