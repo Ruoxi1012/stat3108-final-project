@@ -8,7 +8,7 @@ Team members: Ruoxi Zhao and Cici Zeng
 
 ## Live demo
 
-**[Open the Bark Beyond Identity demo](https://seeker-maiden-windsor-moderator.trycloudflare.com/)**.
+**[Open the Bark Beyond Identity demo](https://opposite-shadows-pgp-brighton.trycloudflare.com/)**.
 Choose Siberian Husky or Shiba Inu, then select **Start recording**.
 Select **Stop & analyze** to submit the clip and see both research predictions.
 For a prerecorded clip, use **Upload a WAV instead**.
