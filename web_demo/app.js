@@ -50,8 +50,8 @@ function updateControls() {
   })[phase];
   recordHint.textContent = !canRecord
     ? "Microphone recording is unavailable here. You can upload a WAV instead."
-    : recordingNow ? "Tap again to send the clip. Recording stops automatically at 15 seconds."
-      : breed.value ? "Tap to start. The clip is sent for analysis when you stop."
+    : recordingNow ? "Tap again to analyze the clip. Recording stops automatically at 15 seconds."
+      : breed.value ? "Tap to start. Analysis begins when you stop recording."
         : "Choose a breed to start recording.";
 }
 
@@ -312,30 +312,41 @@ drop.addEventListener("drop", (event) => {
 });
 if (window.ResizeObserver) new ResizeObserver(drawWaveform).observe(canvas);
 
+async function requestServerPrediction(file, dogBreed) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 45000);
+  try {
+    const response = await fetch(`/api/predict?breed=${encodeURIComponent(dogBreed)}`, {
+      method: "POST",
+      headers: { "Content-Type": "audio/wav" },
+      body: file,
+      signal: timeout.signal,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "The demo is temporarily unavailable.");
+    return result;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function analyze() {
   if (phase !== "idle" || !selectedFile || !breed.value) return;
   setError();
   clearResults("Analyzing your recording…");
   phase = "analyzing";
   updateControls();
-  const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), 45000);
   try {
-    const response = await fetch(`/api/predict?breed=${encodeURIComponent(breed.value)}`, {
-      method: "POST",
-      headers: { "Content-Type": "audio/wav" },
-      body: selectedFile,
-      signal: timeout.signal,
+    const predict = window.predictBarkInBrowser || requestServerPrediction;
+    const result = await predict(selectedFile, breed.value, (message) => {
+      status.textContent = message;
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "The demo is temporarily unavailable.");
     displayResults(result);
     needsAnalysis = false;
   } catch (error) {
     clearResults("Analysis could not finish.");
     setError(error.name === "AbortError" ? "The analysis took too long. Try again." : error.message);
   } finally {
-    clearTimeout(timer);
     phase = "idle";
     updateControls();
   }

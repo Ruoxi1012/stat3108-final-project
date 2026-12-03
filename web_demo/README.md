@@ -1,5 +1,12 @@
 # Bark Beyond Identity web demo
 
+The [public demo](https://ruoxi1012.github.io/stat3108-final-project/) is
+published with GitHub Pages. It runs the frozen AVES-bio arousal and
+ExtraTrees valence models in the browser. The first analysis downloads
+approximately 200 MB of model files, and the recording stays on the device.
+
+## Run locally
+
 From the project root, activate the Python environment from the
 [code setup](../code/README.md). Use the existing AVES-bio weights, config, and
 fitted model bundle described in the [final model setup](../results/final_model/README.md).
@@ -39,7 +46,19 @@ each clip in memory and applies the existing AVES-bio and ExtraTrees heads.
 The displayed scores are uncalibrated. Microphone access requires HTTPS
 for the public site. Local loopback also supports recording.
 
-## Share a temporary demo
+## Rebuild the public demo
+
+The Pages workflow stages the shared frontend with `prepare_pages.py` and
+downloads the checksum-pinned browser model package from GitHub Releases.
+`python code/export_browser_demo.py --output PATH` regenerates the model
+assets from the fitted bundle and existing AVES-bio weights. The exporter
+requires ONNX in addition to the project environment.
+
+The exported AVES-bio encoder uses weights by
+[Earth Species Project](https://github.com/earthspecies/aves) under the
+MIT license. The deployment package includes the license text.
+
+## Share a temporary local preview
 
 While the model server is running, launch Cloudflare's
 [Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
@@ -55,6 +74,6 @@ gets a new URL. The host computer needs to stay awake and connected. Uploaded
 audio travels through Cloudflare to the host computer. Stop the tunnel and
 the Python server with Ctrl-C when the demo ends.
 
-When the tunnel address changes, update the direct link in the repository's
-[Live demo section](https://github.com/Ruoxi1012/stat3108-final-project#live-demo).
-The presentation and report link to that section.
+The presentation and report link to the repository's
+[Live demo section](https://github.com/Ruoxi1012/stat3108-final-project#live-demo),
+which points to the public Pages site.
