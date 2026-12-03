@@ -2,6 +2,27 @@
 
 Last updated: 2026-12-02
 
+## Cici stress-evaluation evidence checkpoint (2026-12-02, after integration review)
+
+- Supersedes the missing stress-pipeline evidence noted at the initial review:
+  Cici implemented `retrieve_data.py` and `stress_evaluation.py`, independently
+  downloaded/verified the fixed public inputs, and ran the complete frozen
+  MFCC/SVM breed-transfer and paired-wind evaluation.
+- The audit again decoded all 1,400 clips and applied the same five training
+  exclusions. Training uses 1,195 eligible clips; all 200 official clips remain.
+- `results/cici_stress_evaluation/` stores 4,400 per-clip predictions, numerical
+  summaries, paired intervals, noise provenance, figures, and exact commands.
+- Headline point estimates reproduce the older report: 0 dB wind degradation
+  -0.094 arousal / -0.117 valence, valence enhancement recovery +0.081, and
+  cross-breed valence F1 0.297 / 0.315. The new class-stratified bootstrap recovery
+  interval is +0.018 to +0.145. Do not silently substitute it for the older
+  report's +0.013 to +0.150; see comparison_to_report.md for the method distinction.
+- The local public dataset and feature cache now exist. The final AVES weights
+  and fitted two-head demo bundle are still absent, so real final-model/demo
+  inference remains a separate rehearsal task.
+- This is accurately attributed reproduction/evaluation work, retaining Ruoxi's
+  original model/results contributions and all negative findings.
+
 ## Release integration checkpoint (2026-12-02)
 
 - GitHub main at `1a8bf6a` had demo links and final PDF drafts, while model

@@ -162,3 +162,17 @@ sine-wave WAVs and a fake predictor. It covers upload format/breed/size checks,
 stereo resampling, silence rejection, busy-model responses, internal failures,
 and recovery from non-finite model output. It needs permission to bind localhost
 in restricted environments, but needs no dog recordings or downloaded weights.
+
+
+## Cici's complete breed-transfer and paired-wind study
+
+`stress_evaluation.py` freezes the MFCC/SVM baseline at C=0.01, trains only on
+eligible released training clips, evaluates all official test clips, and writes
+per-clip predictions, per-breed metrics, confusion matrices, recalls, duplicate-
+weighted sensitivity, and paired class-stratified bootstrap intervals. The
+record at `results/cici_stress_evaluation/README.md` contains the exact commands
+and all findings, including negative enhancement outcomes. Run the new
+`retrieve_data.py` command first to obtain hash-verified public inputs without
+Git LFS. Choose fresh output and paired-audio directories for subsequent runs.
+`tests/test_stress_results.py` recomputes every checked-in F1 and paired delta
+from the prediction CSV without requiring audio downloads.

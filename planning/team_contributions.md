@@ -119,3 +119,23 @@ See [the progress review](progress_review_2026-12-02.md) for Ruoxi's newer model
 confidence, and browser-demo commits, plus the outstanding rehearsal/evidence
 items. This is integration/testing work with Codex assistance, not newly trained
 models or a rerun of the recorded experiments.
+
+
+## Cici's substantive stress-evaluation contribution — December 2
+
+- Implemented fixed-revision retrieval with verification of all 1,400 audio
+  objects and the licensed wind clip, including safe retries/atomic writes.
+- Implemented and ran frozen MFCC/SVM cross-breed evaluation and paired 10/0 dB
+  wind/noise-enhancement tests, with training-only fitting and no test-set tuning.
+- Added class-stratified paired bootstrap intervals, duplicate-weighted test
+  sensitivity, per-breed recalls/confusion matrices, and source/label alignment
+  checks. The output includes 4,400 per-clip predictions and two generated plots.
+- Added tests that recompute the numerical claims from the exported predictions.
+- Documented how the rerun reproduces Ruoxi's earlier headline point estimates
+  without claiming authorship of her original model work or inventing novelty.
+
+Evidence: `code/retrieve_data.py`, `code/stress_evaluation.py`, the three new
+retrieval/evaluation/evidence test modules, and `results/cici_stress_evaluation/`.
+Reproduction steps and a suggested explanation for Cici's presentation are in
+that result directory. Codex assisted; both members remain responsible for
+reviewing and understanding the work. No raw audio or fitted model is committed.

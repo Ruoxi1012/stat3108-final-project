@@ -72,3 +72,16 @@ to Cici by this integration.
 AI assistance: Codex inspected history, integrated branches, implemented the
 checks/tests, and drafted this evidence summary. Both teammates remain
 responsible for understanding and reviewing the submitted work.
+
+
+## Later December 2 follow-up: stress-test reproduction completed
+
+The missing generating/evidence pipeline identified in the initial review is
+now supplied by Cici's `code/stress_evaluation.py`. After hash-verified retrieval,
+the real-data run reproduced the report's headline noise and cross-breed point
+estimates. See [the complete results](../results/cici_stress_evaluation/README.md)
+and [the comparison to the older draft](../results/cici_stress_evaluation/comparison_to_report.md).
+The declared class-stratified interval differs slightly from the earlier
+unavailable interval implementation. Local baseline data is now present; final
+AVES/demo model assets and a real final-model rehearsal remain pending. This
+follow-up preserves the initial review as a dated record of what was missing.

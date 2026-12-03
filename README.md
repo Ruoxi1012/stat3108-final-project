@@ -100,7 +100,7 @@ checks use `--profile source` and do not require downloaded model files.
 - [x] Frozen human-speech representation comparison using wav2vec 2.0 Base (2026-11-15).
 - [x] Frozen bioacoustic representation comparison using AVES-bio (2026-11-15).
 - [ ] Canine-specific Dog2vec comparison in a compatible isolated fairseq environment.
-- [ ] Full paired original/noisy/enhanced classification experiment (the generation smoke example is complete).
+- [x] Reproducible paired wind classification and breed-transfer evaluation (Cici, December 2; per-clip outputs and declared intervals in `results/cici_stress_evaluation/`).
 - [x] Real-model score export, calibrated confidence evaluation, and uncertain-output results (2026-11-15; strict policy abstains on all official clips).
 - [x] Richer acoustic feature/model iteration (2026-11-15; valence point estimate improved to 0.472, but its paired improvement interval includes zero; arousal did not improve).
 - [x] Final five-fold accuracy iteration and runnable target-specific model (2026-11-23).
@@ -231,3 +231,20 @@ accuracy, 0.472 macro F1). Since several official iterations have been viewed,
 these are explicitly exploratory best point estimates, not a pristine final-test
 guarantee. The local bundle and one-WAV CLI are reproducible without committing
 audio, caches, weights, or fitted estimators.
+
+
+## Cici's reproduced stress-test evidence (December 2)
+
+The [complete evaluation record](results/cici_stress_evaluation/README.md) now
+provides generating code, 4,400 per-clip predictions, per-breed confusion/recall
+metrics, duplicate-weighted sensitivity, and 5,000-replicate class-stratified
+paired bootstrap intervals. It keeps the Week 3 MFCC/SVM fixed at C=0.01.
+
+At 0 dB wind, pooled macro F1 falls by **0.094 arousal** and **0.117 valence**;
+the oracle enhancement control recovers **0.081 valence F1**, with a paired 95%
+interval **+0.018 to +0.145**. Cross-breed valence F1 is **0.297 Husky→Shiba**
+and **0.315 Shiba→Husky**. These point estimates match the earlier report draft;
+see [the comparison](results/cici_stress_evaluation/comparison_to_report.md) for
+the declared new interval method and accurate attribution. This is a
+reproducibility contribution, not new test-set model selection or evidence of
+reliability across all dogs. Raw audio and generated WAVs remain ignored.
