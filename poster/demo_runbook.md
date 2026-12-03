@@ -5,11 +5,14 @@
 Open the [GitHub Live demo section](https://github.com/Ruoxi1012/stat3108-final-project#live-demo)
 and follow the current demo link. Select Siberian Husky or Shiba Inu, click
 **Start recording**, and allow microphone access if prompted. Click **Stop &
-analyze** to submit the clip automatically. Show the two predicted labels and
+analyze** to run the models in the browser. Show the two predicted labels and
 explain that the class scores are uncalibrated.
 
 For a prerecorded clip, select **Upload a WAV instead** and use a WAV up to
 15 seconds and 8 MB.
+
+Before presenting, analyze one clip to load the models (about 200 MB) and
+keep that tab open for the talk.
 
 If the public link is offline, start the app locally with
 `python code/web_demo.py` and open `http://127.0.0.1:8765`. The same model

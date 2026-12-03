@@ -8,12 +8,13 @@ Team members: Ruoxi Zhao and Cici Zeng
 
 ## Live demo
 
-**[Open the Bark Beyond Identity demo](https://opposite-shadows-pgp-brighton.trycloudflare.com/)**.
+**[Open the Bark Beyond Identity demo](https://ruoxi1012.github.io/stat3108-final-project/)**.
 Choose Siberian Husky or Shiba Inu, then select **Start recording**.
-Select **Stop & analyze** to submit the clip and see both research predictions.
+Select **Stop & analyze** to see both research predictions.
 For a prerecorded clip, use **Upload a WAV instead**.
 
-This temporary link requires both the demo server and its tunnel to be running. See the
+GitHub Pages hosts the demo. The first analysis downloads about 200 MB of
+models, and your audio stays in your browser. See the
 [presentation](poster/bark_beyond_identity_final_presentation.pdf) and
 [two-page report](report/bark_beyond_identity_2page_report.pdf).
 The [web demo source and setup guide](web_demo/README.md)
