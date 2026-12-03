@@ -139,3 +139,19 @@ retrieval/evaluation/evidence test modules, and `results/cici_stress_evaluation/
 Reproduction steps and a suggested explanation for Cici's presentation are in
 that result directory. Codex assisted; both members remain responsible for
 reviewing and understanding the work. No raw audio or fitted model is committed.
+
+
+## Cici's noise-augmentation training study — December 3
+
+- Froze a clean-versus-augmented MFCC/SVM protocol, source-disjoint train/
+  validation/test noise banks, and a validation-only recommendation rule.
+- Implemented and ran real training with originals plus 10/0 dB mixtures,
+  preserving one total SVM weight per source and all audit exclusions.
+- Saved 12,292 validation/test predictions, per-breed metrics, paired intervals,
+  noise assignments, fitted local classifiers, and an interpretation of positive
+  arousal and negative valence findings.
+- Added tests for per-source weights, split/noise-source leakage, policy choice,
+  recomputation of recorded claims, and hash-checked classifier reuse.
+- Evidence: `research/noise_augmentation_protocol.md`, `code/noise_augmentation.py`,
+  and `results/cici_noise_augmentation/`. Codex assisted with implementation,
+  execution and documentation. Ruoxi's final presentation model is preserved.
