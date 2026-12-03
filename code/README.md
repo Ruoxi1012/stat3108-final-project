@@ -4,10 +4,12 @@ Implemented with AI assistance; both members should review and understand the co
 
 ## Setup and verification
 
-Python 3.9 or newer:
+Python 3.12 is verified for the full pinned model/demo environment. The earlier
+NumPy/SciPy-only audit was tested on Python 3.9; do not assume the expanded
+requirements install on that old environment. Create a fresh Python 3.12 venv:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
@@ -138,3 +140,25 @@ on unseen dogs; this negative result is retained in `results/final_selection/`.
 (AVES-bio arousal and richer-acoustic valence) behind one training and inference
 interface. The fitted bundle remains in ignored `results/local/`; its checked-in
 model card and exact commands are in `results/final_model/`.
+
+
+## Presentation preflight and demo regression tests
+
+```bash
+python code/demo_check.py --profile source
+python code/demo_check.py --profile demo
+python -m unittest discover -s tests -v
+```
+
+The source profile checks the integrated source, demo assets, recorded model
+configuration, and presentation/report files. The demo profile also checks the
+pinned installed packages, local bundle presence, and AVES weight/config hashes.
+It exits nonzero and lists each missing/mismatched item. It does not deserialize
+the fitted bundle or prove inference is working; start the server and try a WAV
+after it passes. See `web_demo/README.md` for that final check.
+
+`tests/test_web_demo.py` exercises real localhost HTTP requests using generated
+sine-wave WAVs and a fake predictor. It covers upload format/breed/size checks,
+stereo resampling, silence rejection, busy-model responses, internal failures,
+and recovery from non-finite model output. It needs permission to bind localhost
+in restricted environments, but needs no dog recordings or downloaded weights.

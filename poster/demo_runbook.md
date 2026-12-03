@@ -21,8 +21,7 @@ Run this from the repository root before presenting:
 
 ```bash
 python -m unittest discover -s tests -v
-test -f results/local/final_model.joblib
-test -f results/local/models/aves/aves-base-bio.torchaudio.pt
+python code/demo_check.py --profile demo
 ```
 
 ## Live command
@@ -53,3 +52,14 @@ that the score distributions are uncalibrated.
 
 If the live command is slow, show `results/final_model/model_card.json` and the
 verified output above. Do not redistribute the source audio.
+
+
+## Rehearsal evidence boundary (December 2)
+
+A source checkout can pass `--profile source` without any model weights. That is
+not a successful live inference rehearsal. Keep the terminal's preflight report,
+start `code/web_demo.py`, and run one approved local WAV before the session. The
+HTTP regression tests use a fake predictor, not a new accuracy measurement.
+The report's exact noise and cross-breed numbers still need their source tables,
+per-clip outputs, seeds, and generating command archived with the team. Do not
+claim this integration reproduced those numbers from the plotted images.

@@ -8,9 +8,24 @@ the local audit manifest before fitting the bundle. Pass their `run.json` paths
 to `final_model.py train` using `--aves-run` and `--improved-run`, since the
 shipped run records refer to the original checkout's manifest.
 
+Before loading any ML frameworks or serving the app, check the checkout and
+local files:
+
 ```bash
+python code/demo_check.py --profile source
+python code/demo_check.py --profile demo
 python code/web_demo.py
 ```
+
+The demo check reports missing dependencies, missing local assets, unresolved
+Git LFS pointers, and AVES weight/config checksum mismatches. Its `--bundle`,
+`--model`, and `--config` options accept the same paths as the server. It does
+not load the fitted bundle, verify a public tunnel, or prove a prediction works.
+Once the server starts, visit `http://127.0.0.1:8765/health` (expect
+`{"status":"ready"}`), then upload an approved local WAV and verify that both
+outputs have `research_output_only` status. A checkout without local trained
+assets must build them first; do not call the source-only check a model demo.
+
 
 Open `http://127.0.0.1:8765`. Choose Siberian Husky or Shiba Inu, click
 **Start recording**, and grant microphone access if prompted. Click **Stop &
