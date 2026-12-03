@@ -10,15 +10,11 @@ from threading import BoundedSemaphore, Lock
 from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
-import torch
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
-from baselines import SAMPLE_RATE
-from final_model import load_predictor, predict_audio
-
-
 ROOT = Path(__file__).resolve().parents[1]
+SAMPLE_RATE = 16000
 ASSETS = ROOT / "web_demo"
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SECONDS = 15
@@ -168,7 +164,14 @@ class DemoHandler(BaseHTTPRequestHandler):
         except Exception:
             self.json_response(500, {"error": "The model could not process this clip."})
         else:
-            self.json_response(200, result)
+            # An invalid model response should be a recoverable JSON error,
+            # not a dropped connection (e.g. non-finite research scores).
+            try:
+                payload = json.dumps(result, allow_nan=False).encode()
+            except (TypeError, ValueError):
+                self.json_response(500, {"error": "The model returned invalid scores. Try another clip."})
+            else:
+                self.respond(200, "application/json; charset=utf-8", payload)
         finally:
             self.server.inference_lock.release()
 
@@ -181,6 +184,10 @@ def main():
     parser.add_argument("--model", type=Path, default=model_dir / "aves-base-bio.torchaudio.pt")
     parser.add_argument("--config", type=Path, default=model_dir / "aves-base-bio.torchaudio.model_config.json")
     args = parser.parse_args()
+    # Keep WAV validation, HTTP tests, and --help usable without loading the
+    # full ML stack or any model weights.
+    import torch
+    from final_model import load_predictor, predict_audio
     print("Loading the frozen AVES-bio and acoustic models…", flush=True)
     torch.set_num_threads(min(4, torch.get_num_threads()))
     bundle, encoder = load_predictor(args.bundle, args.model, args.config)
