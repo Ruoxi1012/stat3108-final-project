@@ -1,6 +1,6 @@
 # Team Responsibilities and Contribution Ledger
 
-Last updated: **2026-10-18**
+Last updated: **2026-10-27**
 
 This file makes individual ownership visible while preserving peer review and shared understanding. It records completed work using Git commit evidence and assigns the next concrete deliverables. Responsibilities may change through a reviewed pull request rather than silently.
 
@@ -12,22 +12,33 @@ This file makes individual ownership visible while preserving peer review and sh
 - Wrote the literature review, evidence matrix, and research-gap analysis.
 - Designed the unseen-dog, cross-breed, paired-noise, and confidence-aware evaluation protocol.
 - Added the weekly GitHub plan and dataset governance documentation.
+- Implemented the fixed development split, MFCC linear baselines, and the
+  three-seed small Log-Mel CNN.
+- Ran the first real official unseen-dog experiment and retained the finding
+  that the small CNN does not beat the MFCC linear SVM.
+- Generated per-breed metrics, ordinal metrics, confusion matrices, selection
+  traces, and a presentation-ready baseline figure.
 
 Git evidence:
 
 - `836f3c5` — `docs: define confirmed project innovations`
 - `d329015` — `research: add evidence review and evaluation protocol`
 - `5944fa0` — `chore: add weekly plan and data governance`
+- `83b05e4` — `feat: add leakage-aware baseline experiment`
+- `c8745d0` — `docs: explain honest baseline reproduction`
+- `b68e590` — `fix: average stochastic baseline across seeds`
+- `2108cfc` — `exp: record honest Week 3 baseline results`
 - Pull request: [#2](https://github.com/Ruoxi1012/stat3108-final-project/pull/2)
+- Pull request: [#5](https://github.com/Ruoxi1012/stat3108-final-project/pull/5)
 
 ### Primary next responsibilities
 
-- Implement and document the majority, MFCC/eGeMAPS, and small-CNN baselines.
 - Run official unseen-dog and Husky-to-Shiba/Shiba-to-Husky evaluations without test-set tuning.
+- Add bootstrap confidence intervals and the official-test duplicate-sensitivity analysis.
 - Compare model performance on original, noise-added, and enhanced audio produced by the shared pipeline.
 - Produce confidence intervals, confusion matrices, and presentation-ready generalization/robustness figures.
 
-Working branch: `ruoxi/noise-evaluation`
+Working branch: `ruoxi/honest-baselines` (Week 3, awaiting peer review)
 
 ## Cici Zeng
 
@@ -47,12 +58,13 @@ Git evidence:
 - `26ed191` — `chore: exclude generated audio, audits, and Python caches`
 - `60132f9` — `docs: record Cici's first executable contribution`
 - Pull request: [#3](https://github.com/Ruoxi1012/stat3108-final-project/pull/3)
+- Pull request: [#6](https://github.com/Ruoxi1012/stat3108-final-project/pull/6)
 
 ### Primary next responsibilities
 
 - Extend the paired pipeline with a reproducible audio-enhancement method and safety checks on original recordings.
-- Implement calibrated class probabilities and the reliable/uncertain output interface.
-- Add automated tests that prevent data leakage and verify confidence-threshold behavior.
+- Integrate the completed confidence interface with frozen real-model per-clip scores.
+- Evaluate calibration and abstention on the official test without fitting on calibration clips.
 - Prepare demo examples covering reliable, incorrect, and uncertain predictions.
 
 Working branch: create a task-specific `cici/...` branch for each new unit of work.
@@ -65,16 +77,22 @@ Working branch: create a task-specific `cici/...` branch for each new unit of wo
 - Rehearse the 10-minute presentation and share speaking and Q&A responsibilities.
 - Keep secrets, raw audio, checkpoints, and generated artifacts out of Git.
 
-## Week 2 checkpoint prepared for review
+## Week 2 checkpoint
 
-The current `ruoxi/noise-evaluation` working tree contains an AI-assisted Week 2
-checkpoint: a full-dataset audit, explicit duplicate and conflicting-label
+Pull request [#4](https://github.com/Ruoxi1012/stat3108-final-project/pull/4)
+merged the AI-assisted Week 2 checkpoint: a full-dataset audit, explicit duplicate and conflicting-label
 findings, aggregate audio QA, selective paired-audio generation, a licensed
 wind-noise smoke example at 10 dB and 0 dB, documentation updates, and a
-presentation draft. These changes do not count as individual contribution
-evidence until a named team member reviews them, can explain them, commits them,
-and opens a pull request. The other member should run the documented tests and
-review the duplicate-resolution policy before approval.
+presentation draft.
+
+## Week 3 checkpoint prepared for review
+
+The `ruoxi/honest-baselines` branch contains the first real model experiment.
+All eight tests pass. The strongest official-test result is the MFCC linear SVM
+(arousal macro F1 0.490; valence 0.419); the small CNN is weaker and has visible
+seed variance. Cici should run the documented reproduction or smoke tests,
+review the fixed split and no-test-tuning logic, and confirm that both members
+can explain the negative CNN result before merge.
 
 ## Contribution rule
 
@@ -90,3 +108,34 @@ thresholds, and label-free inference. See `code/CONFIDENCE.md` for reproduction.
 This is executable infrastructure tested on synthetic scores, not a new real-data
 result. Ruoxi's baseline branch is preserved; exporting held-out scores from the
 same frozen classifier is the next integration dependency. AI assistance: Codex.
+
+
+## December 2 integration checkpoint (Cici)
+
+Merged Ruoxi's `ruoxi/honest-baselines` history into a new integration branch
+based on current `main`, preserving her original commits. Added demo preflight,
+HTTP/WAV regression tests, and a recoverable response for invalid model scores.
+See [the progress review](progress_review_2026-12-02.md) for Ruoxi's newer model,
+confidence, and browser-demo commits, plus the outstanding rehearsal/evidence
+items. This is integration/testing work with Codex assistance, not newly trained
+models or a rerun of the recorded experiments.
+
+
+## Cici's substantive stress-evaluation contribution — December 2
+
+- Implemented fixed-revision retrieval with verification of all 1,400 audio
+  objects and the licensed wind clip, including safe retries/atomic writes.
+- Implemented and ran frozen MFCC/SVM cross-breed evaluation and paired 10/0 dB
+  wind/noise-enhancement tests, with training-only fitting and no test-set tuning.
+- Added class-stratified paired bootstrap intervals, duplicate-weighted test
+  sensitivity, per-breed recalls/confusion matrices, and source/label alignment
+  checks. The output includes 4,400 per-clip predictions and two generated plots.
+- Added tests that recompute the numerical claims from the exported predictions.
+- Documented how the rerun reproduces Ruoxi's earlier headline point estimates
+  without claiming authorship of her original model work or inventing novelty.
+
+Evidence: `code/retrieve_data.py`, `code/stress_evaluation.py`, the three new
+retrieval/evaluation/evidence test modules, and `results/cici_stress_evaluation/`.
+Reproduction steps and a suggested explanation for Cici's presentation are in
+that result directory. Codex assisted; both members remain responsible for
+reviewing and understanding the work. No raw audio or fitted model is committed.

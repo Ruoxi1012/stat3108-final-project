@@ -72,3 +72,18 @@ distributed under CC BY-NC 3.0. The clip and license stay under ignored
 - [BEATs official implementation](https://github.com/microsoft/unilm/tree/master/beats).
 
 Model checkpoints belong in an ignored local cache, not in Git.
+
+
+## Reproducible retrieval without Git LFS
+
+```bash
+python code/retrieve_data.py --noise-dir data/external/esc50
+```
+
+This pins EmotionalCanines to `6b73c5fce55fc132e97db6a76899f8594a955f59`,
+retrieves all 1,400 WAV objects, verifies each LFS object size and SHA-256, and
+preserves the dataset license and label files. Existing audio is reused only
+when its hash matches. Downloads are atomic and retried up to three times.
+The optional noise directory receives the previously selected wind clip only
+if its SHA-256 matches the Week 2 audit. Attribution is recorded locally.
+No raw audio is committed or republished by this command.

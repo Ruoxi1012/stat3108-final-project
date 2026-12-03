@@ -4,10 +4,12 @@ Implemented with AI assistance; both members should review and understand the co
 
 ## Setup and verification
 
-Python 3.9 or newer:
+Python 3.12 is verified for the full pinned model/demo environment. The earlier
+NumPy/SciPy-only audit was tested on Python 3.9; do not assume the expanded
+requirements install on that old environment. Create a fresh Python 3.12 venv:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
@@ -86,8 +88,91 @@ The synthetic tests verify achieved SNR, determinism, output duration, split
 provenance, source hash enforcement, duplicate leakage detection, silent-input
 rejection, and Git LFS pointer detection. They do not measure model accuracy.
 
+## Week 3 honest baselines
+
+Install the expanded pinned environment, regenerate the audit, and run the
+baseline experiment:
+
+```bash
+pip install -r requirements.txt
+python code/audio_pipeline.py audit \
+  --root data/raw/EmotionalCanines \
+  --output results/local/audit
+python code/baselines.py \
+  --manifest results/local/audit/manifest.json \
+  --output results/week3_baselines \
+  --cache results/local/week3_features.npz
+```
+
+The script creates one fixed 80/20 development split stratified by breed and
+the joint arousal/valence label. Because public dog and source IDs are absent,
+this validation set is explicitly called clip-level rather than dog-disjoint.
+It tunes classical-model regularization and CNN early stopping only on this
+validation set. Classical models are then refit on all 1,195 eligible training
+clips; each of three CNN seeds is retrained on all eligible clips for its
+validation-selected epoch count. The untouched 200-clip official test remains
+the only verified unseen-dog evaluation.
+
+Implemented Week 3 models are majority, stratified random, MFCC-summary
+logistic regression, MFCC-summary linear SVM, and a small multi-task Log-Mel
+CNN. Results include macro F1, balanced accuracy, ordinal MAE, quadratic
+weighted kappa, severe-error rate, per-breed breakdowns, and confusion
+matrices. The feature cache stays under ignored `results/local/`; small result
+tables, protocol metadata, the exact split, and the presentation figure are
+written to `results/week3_baselines/`.
+
 ## Confidence-aware output
 
 See [CONFIDENCE.md](CONFIDENCE.md) for validation-only calibration, empirical
 abstention thresholds, the model score export contract, and CLI commands. These
-tools prepare the reliable/uncertain output; real model integration is pending.
+tools support the completed Week 6 real-model experiment. Under the predeclared
+20% maximum validation error and minimum 20 retained clips, no threshold
+qualified, so all official predictions were honestly marked uncertain.
+
+## Final accuracy iteration and runnable model
+
+`final_selection.py` records the five-fold development comparison and frozen
+official confirmation for the last accuracy-oriented valence iteration. The
+development-selected RBF SVM did not beat the earlier ExtraTrees point estimate
+on unseen dogs; this negative result is retained in `results/final_selection/`.
+
+`final_model.py` packages the strongest already-observed target-specific heads
+(AVES-bio arousal and richer-acoustic valence) behind one training and inference
+interface. The fitted bundle remains in ignored `results/local/`; its checked-in
+model card and exact commands are in `results/final_model/`.
+
+
+## Presentation preflight and demo regression tests
+
+```bash
+python code/demo_check.py --profile source
+python code/demo_check.py --profile demo
+python -m unittest discover -s tests -v
+```
+
+The source profile checks the integrated source, demo assets, recorded model
+configuration, and presentation/report files. The demo profile also checks the
+pinned installed packages, local bundle presence, and AVES weight/config hashes.
+It exits nonzero and lists each missing/mismatched item. It does not deserialize
+the fitted bundle or prove inference is working; start the server and try a WAV
+after it passes. See `web_demo/README.md` for that final check.
+
+`tests/test_web_demo.py` exercises real localhost HTTP requests using generated
+sine-wave WAVs and a fake predictor. It covers upload format/breed/size checks,
+stereo resampling, silence rejection, busy-model responses, internal failures,
+and recovery from non-finite model output. It needs permission to bind localhost
+in restricted environments, but needs no dog recordings or downloaded weights.
+
+
+## Cici's complete breed-transfer and paired-wind study
+
+`stress_evaluation.py` freezes the MFCC/SVM baseline at C=0.01, trains only on
+eligible released training clips, evaluates all official test clips, and writes
+per-clip predictions, per-breed metrics, confusion matrices, recalls, duplicate-
+weighted sensitivity, and paired class-stratified bootstrap intervals. The
+record at `results/cici_stress_evaluation/README.md` contains the exact commands
+and all findings, including negative enhancement outcomes. Run the new
+`retrieve_data.py` command first to obtain hash-verified public inputs without
+Git LFS. Choose fresh output and paired-audio directories for subsequent runs.
+`tests/test_stress_results.py` recomputes every checked-in F1 and paired delta
+from the prediction CSV without requiring audio downloads.
