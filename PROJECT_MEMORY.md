@@ -1,6 +1,25 @@
 # STAT UN3108 Final Project - Durable Project Memory
 
-Last updated: 2026-11-23
+Last updated: 2026-12-02
+
+## Release integration checkpoint (2026-12-02)
+
+- GitHub main at `1a8bf6a` had demo links and final PDF drafts, while model
+  experiments, their numerical records, and web-demo source remained on
+  `ruoxi/honest-baselines` at `ba5194a`. The new Cici integration branch merges
+  both histories and preserves all Ruoxi authorship; it needs team review.
+- Added a standard-library-only offline preflight: source files, demo assets,
+  dependencies, local bundle presence, and AVES encoder/config hashes. A passing
+  preflight does not establish real inference or accuracy.
+- Added synthetic-WAV HTTP regression tests and recoverable JSON errors for
+  non-finite model output. Model libraries now load only when starting inference.
+- This checkout has no local dataset, fitted bundle, or AVES weights. Scientific
+  result tables are Ruoxi's checked-in experiment records, not a new rerun.
+- The final PDF drafts contain exact noise/cross-breed claims and two plots,
+  but this fetched history does not include their generating script or numerical
+  per-clip result tables. Preserve the drafts and flag source-evidence recovery
+  before submission; do not invent or infer values from the plot pixels.
+- Updated progress and commit evidence: `planning/progress_review_2026-12-02.md`.
 
 ## Final accuracy and runnable-model checkpoint (2026-11-23)
 

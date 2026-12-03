@@ -16,7 +16,7 @@ For a prerecorded clip, use **Upload a WAV instead**.
 This temporary link requires both the demo server and its tunnel to be running. See the
 [presentation](poster/bark_beyond_identity_final_presentation.pdf) and
 [two-page report](report/bark_beyond_identity_2page_report.pdf).
-The [web demo source and setup guide](https://github.com/Ruoxi1012/stat3108-final-project/blob/ruoxi/honest-baselines/web_demo/README.md)
+The [web demo source and setup guide](web_demo/README.md)
 explain how to run it locally.
 
 ## Project overview
@@ -75,6 +75,11 @@ We will report Husky and Shiba results separately as well as pooled results. Acc
 
 ## Current status
 
+The [December 2 progress review](planning/progress_review_2026-12-02.md) lists
+Ruoxi's recent commits, the integration status, and the remaining evidence gaps.
+Before presenting, run `python code/demo_check.py --profile demo`; source-only
+checks use `--profile source` and do not require downloaded model files.
+
 - **Progress snapshot (2026-11-15):** the data audit, honest baselines, frozen
   wav2vec 2.0 comparison, and real-model confidence integration are implemented.
   The strongest official point estimates are now 0.535 macro F1 for arousal
@@ -100,7 +105,8 @@ We will report Husky and Shiba results separately as well as pooled results. Acc
 - [x] Richer acoustic feature/model iteration (2026-11-15; valence point estimate improved to 0.472, but its paired improvement interval includes zero; arousal did not improve).
 - [x] Final five-fold accuracy iteration and runnable target-specific model (2026-11-23).
 - [ ] Robustness, ablations, and error analysis.
-- [ ] Demo, presentation, and two-page report.
+- [x] Browser recording/upload demo and presentation/report drafts (December 1).
+- [ ] Final rehearsal, full local model inference check, and numerical evidence audit for the stress-test claims.
 
 ## Repository map
 

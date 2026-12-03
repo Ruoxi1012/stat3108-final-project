@@ -108,3 +108,14 @@ thresholds, and label-free inference. See `code/CONFIDENCE.md` for reproduction.
 This is executable infrastructure tested on synthetic scores, not a new real-data
 result. Ruoxi's baseline branch is preserved; exporting held-out scores from the
 same frozen classifier is the next integration dependency. AI assistance: Codex.
+
+
+## December 2 integration checkpoint (Cici)
+
+Merged Ruoxi's `ruoxi/honest-baselines` history into a new integration branch
+based on current `main`, preserving her original commits. Added demo preflight,
+HTTP/WAV regression tests, and a recoverable response for invalid model scores.
+See [the progress review](progress_review_2026-12-02.md) for Ruoxi's newer model,
+confidence, and browser-demo commits, plus the outstanding rehearsal/evidence
+items. This is integration/testing work with Codex assistance, not newly trained
+models or a rerun of the recorded experiments.
