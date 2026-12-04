@@ -67,6 +67,10 @@
       <section class="panel results" aria-labelledby="results-heading">
         <h2 id="results-heading">Model results</h2>
         <p id="status" role="status" class="intro">Choose a breed and record or upload a clip.</p>
+        <article class="audio-check result" id="audio-check" hidden>
+          <h3 id="audio-check-title">Audio check</h3>
+          <p id="audio-check-message"></p>
+        </article>
         <div id="result-list">
           <article class="result" data-target="arousal">
             <div class="result-title"><div><h3>Arousal</h3><p>Intensity of the vocalization</p></div><strong class="prediction">—</strong></div>
@@ -77,7 +81,7 @@
             <div class="scores"></div>
           </article>
         </div>
-        <p class="interpretation"><strong>Research use.</strong> Scores are uncalibrated. They reflect patterns learned from behavior and context annotations. The model has no validated reliability estimate for your recording.</p>
+        <p class="interpretation"><strong>Research use.</strong> The sound check can make mistakes. Affect scores are uncalibrated and reflect patterns learned from behavior and context annotations. The model has no validated reliability estimate for your recording.</p>
       </section>
     </div>
     <footer><span>Bark Beyond Identity · Ruoxi Zhao and Cici Zeng</span><a href="https://github.com/Ruoxi1012/stat3108-final-project">Project on GitHub</a></footer>

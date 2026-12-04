@@ -25,6 +25,13 @@ class DemoCheckTests(unittest.TestCase):
         config.write_text('{}')
         bundle.write_bytes(b'synthetic bundle, never deserialized')
         (root / 'requirements.txt').write_text('numpy==1.26.4\n')
+        (root / 'requirements-gate.txt').write_text('numpy==1.26.4\n')
+        gate = root / 'results/local/yamnet'
+        gate.mkdir(parents=True)
+        (gate / 'yamnet.onnx').write_bytes(b'synthetic gate weights')
+        (root / 'web_demo/dog-gate-model.json').write_text(json.dumps({'model_id': 'test', 'files': {
+            'yamnet.onnx': hashlib.sha256((gate / 'yamnet.onnx').read_bytes()).hexdigest()}}))
+        (root / 'web_demo/dog-gate-policy.json').write_text(json.dumps({'model_id': 'test'}))
         (root / 'results/week6_aves_bio/run.json').write_text(json.dumps({
             'model_sha256': hashlib.sha256(model.read_bytes()).hexdigest(),
             'config_sha256': hashlib.sha256(config.read_bytes()).hexdigest()}))

@@ -11,7 +11,8 @@ def main():
     args = parser.parse_args()
     source = Path(__file__).resolve().parent
     args.output.mkdir(parents=True, exist_ok=True)
-    for name in ("styles.css", "app.js", "browser-client.js", "browser-worker.js", "browser-analysis.py"):
+    for name in ("styles.css", "app.js", "browser-client.js", "browser-worker.js", "browser-analysis.py",
+                 "dog-audio-gate.js", "dog-gate-policy.json"):
         copy2(source / name, args.output / name)
     html = (source / "index.html").read_text()
     html = html.replace(
@@ -19,7 +20,7 @@ def main():
         '<script src="./browser-client.js" defer></script>',
     ).replace(
         "The server processes each clip in memory and discards it after analysis.",
-        "The first analysis downloads the models (about 200 MB). Your audio stays in this browser.",
+        "Your audio stays in this browser. The dog-sound check downloads first; dog affect analysis then loads about 200 MB of models.",
     )
     (args.output / "index.html").write_text(html)
 

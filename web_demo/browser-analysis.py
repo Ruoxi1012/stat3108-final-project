@@ -2,10 +2,12 @@
 
 import json
 
-with np.load("/valence.npz", allow_pickle=False) as exported:
-    roots, left, right, feature, threshold, probabilities = (
-        exported[name] for name in ("roots", "left", "right", "feature", "threshold", "probabilities")
-    )
+def initialize_valence():
+    global roots, left, right, feature, threshold, probabilities
+    with np.load("/valence.npz", allow_pickle=False) as exported:
+        roots, left, right, feature, threshold, probabilities = (
+            exported[name] for name in ("roots", "left", "right", "feature", "threshold", "probabilities")
+        )
 
 
 def decode_for_browser(breed):

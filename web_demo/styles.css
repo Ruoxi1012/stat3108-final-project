@@ -60,6 +60,8 @@ details .drop { margin-top: .45rem; }
 .privacy { font-size: .875rem; margin: .95rem 0 0; }
 .form-notice { margin: .65rem 0 0; color: #912d24; font-size: .94rem; }
 .result { border: 1px solid var(--line); border-radius: .7rem; padding: .8rem .95rem; margin: 0 0 .65rem; }
+.audio-check { background: #f2f8ef; }
+.audio-check p { margin: .4rem 0 0; color: var(--muted); line-height: 1.5; }
 .result-title { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 h3 { font-size: 1.03rem; margin: 0; }
 .result-title p { margin: .18rem 0 0; color: var(--muted); font-size: .875rem; }

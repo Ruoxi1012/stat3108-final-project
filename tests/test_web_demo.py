@@ -60,7 +60,8 @@ class HTTPTests(unittest.TestCase):
             return copy.deepcopy(cls.response)
 
         cls.failure = False
-        cls.server = DemoServer(('127.0.0.1', 0), predictor)
+        cls.server = DemoServer(('127.0.0.1', 0), predictor,
+                                lambda samples: {'status': 'dog_detected', 'message': 'Synthetic dog check'})
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
 
@@ -147,6 +148,35 @@ class HTTPTests(unittest.TestCase):
             self.assertIn('error', json.loads(body))
         finally:
             self.__class__.response = original
+        self.assertEqual(self.post()[0], 200)
+
+    def test_non_dog_and_uncertain_do_not_call_affect_model(self):
+        original = self.server.dog_detector
+        try:
+            for decision in ('non_dog', 'uncertain'):
+                with self.subTest(decision=decision):
+                    before = len(self.calls)
+                    self.server.dog_detector = lambda samples: {'status': decision, 'message': 'Try a dog recording'}
+                    status, _, body = self.post()
+                    result = json.loads(body)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(result['audio_check']['status'], decision)
+                    self.assertEqual(result['predictions'], {})
+                    self.assertEqual(len(self.calls), before)
+        finally:
+            self.server.dog_detector = original
+
+    def test_detector_failure_never_bypasses_check(self):
+        original = self.server.dog_detector
+        before = len(self.calls)
+        def failure(samples):
+            raise RuntimeError('detector unavailable')
+        try:
+            self.server.dog_detector = failure
+            self.assertEqual(self.post()[0], 500)
+            self.assertEqual(len(self.calls), before)
+        finally:
+            self.server.dog_detector = original
         self.assertEqual(self.post()[0], 200)
 
 

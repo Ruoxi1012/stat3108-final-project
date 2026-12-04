@@ -1,0 +1,2 @@
+# Optional local-server sound classifier; also install requirements.txt.
+onnxruntime==1.22.0

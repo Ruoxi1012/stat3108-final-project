@@ -1,6 +1,24 @@
 # STAT UN3108 Final Project - Durable Project Memory
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
+
+## Non-dog input check (December 3; feature branch)
+
+- Added a separate, checksum-pinned pretrained YAMNet sound-event gate before
+  affect inference in both Pages and the local HTTP server. Non-dog/uncertain
+  responses skip both heads and clear prior displayed scores; detector failure
+  never bypasses screening. Audio remains local in the Pages version.
+- V1's permissive development rule falsely accepted 6/40 fold-5 non-dogs;
+  preserved in results/dog_audio_gate/initial_v1. V2 requires zero empirical
+  development non-dog accepts and freezes threshold 0.15, dominance ratio 1.0.
+- Fresh ESC-50 fold-4 checks: 0/40 accepted as dog, including four cats and four
+  cows. Genuine official dogs: only 147/200 accepted (53 false rejections or
+  uncertainty). Official dogs were previously viewed, and AudioSet/ESC source
+  overlap is not excluded. Do not call this guaranteed species identification
+  or an improvement to ungated affect F1.
+- Evidence: code/evaluate_dog_gate.py, research/dog_audio_gate_protocol.md,
+  results/dog_audio_gate/, and web_demo/dog-gate-policy.json. Codex assisted
+  Cici with implementation and evaluation. Do not claim deployed until merged.
 
 ## Cici stress-evaluation evidence checkpoint (2026-12-02, after integration review)
 

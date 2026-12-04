@@ -57,7 +57,10 @@ function updateControls() {
 
 function clearResults(message) {
   status.textContent = message;
+  byId("audio-check").hidden = true;
+  document.querySelector(".interpretation").hidden = false;
   for (const card of cards) {
+    card.hidden = false;
     card.querySelector(".prediction").textContent = "—";
     card.querySelector(".scores").replaceChildren();
   }
@@ -268,6 +271,24 @@ async function startRecording() {
 }
 
 function displayResults(result) {
+  const check = result.audio_check;
+  if (!check || !["dog_detected", "non_dog", "uncertain"].includes(check.status)) {
+    throw new Error("The dog-sound check did not finish. Please reload and try again.");
+  }
+  byId("audio-check").hidden = false;
+  byId("audio-check-title").textContent = ({ dog_detected: "Dog vocalization detected",
+    non_dog: "Not a dog vocalization", uncertain: "Dog sound not confirmed" })[check.status];
+  byId("audio-check-message").textContent = check.message;
+  if (check.status !== "dog_detected") {
+    for (const card of cards) {
+      card.hidden = true;
+      card.querySelector(".prediction").textContent = "—";
+      card.querySelector(".scores").replaceChildren();
+    }
+    document.querySelector(".interpretation").hidden = true;
+    status.textContent = "Affect analysis skipped. Try another recording of one dog.";
+    return;
+  }
   for (const card of cards) {
     const target = card.dataset.target;
     const prediction = result.predictions[target];
