@@ -5,6 +5,14 @@ published with GitHub Pages. It runs the frozen AVES-bio arousal and
 ExtraTrees valence models in the browser. The first analysis downloads
 approximately 200 MB of model files, and the recording stays on the device.
 
+Before affect prediction, a separate pretrained YAMNet sound check looks for a
+dog vocalization. A clear non-dog result skips arousal/valence; ambiguous clips
+show "Dog sound not confirmed." Cat/cow messages are shown only when those
+classes dominate the detector. This is a fallible screening model, not a
+guaranteed species identifier. The browser loads the roughly 16 MB detector
+before downloading the larger affect models. Results and false rejections are
+documented in [the gate evaluation](../results/dog_audio_gate/README.md).
+
 ## Run locally
 
 From the project root, activate the Python environment from the
@@ -20,6 +28,8 @@ local files:
 
 ```bash
 python code/demo_check.py --profile source
+python -m pip install -r requirements-gate.txt
+python code/fetch_dog_gate.py
 python code/demo_check.py --profile demo
 python code/web_demo.py
 ```
@@ -46,10 +56,16 @@ each clip in memory and applies the existing AVES-bio and ExtraTrees heads.
 The displayed scores are uncalibrated. Microphone access requires HTTPS
 for the public site. Local loopback also supports recording.
 
+The local server requires the sound detector and never falls back to affect-only
+analysis if the detector fails. `--dog-gate-dir` accepts a separately stored,
+checksum-matching detector directory.
+
 ## Rebuild the public demo
 
 The Pages workflow stages the shared frontend with `prepare_pages.py` and
 downloads the checksum-pinned browser model package from GitHub Releases.
+It also retrieves checksum-pinned YAMNet assets through `code/fetch_dog_gate.py`
+into `_site/dog-gate`, keeping the Apache-2.0 license alongside the model.
 `python code/export_browser_demo.py --output PATH` regenerates the model
 assets from the fitted bundle and existing AVES-bio weights. The exporter
 requires ONNX in addition to the project environment.

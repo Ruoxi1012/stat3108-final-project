@@ -22,6 +22,13 @@ explain how to run it locally.
 
 ## Project overview
 
+The demo now checks for dog vocalizations before affect analysis. Non-dog or
+ambiguous recordings skip arousal/valence, with cat/cow messages when supported
+by the detector. The [screening results](results/dog_audio_gate/README.md) show
+the trade-off: all 40 fresh non-dog checks were skipped, but 53 of 200 genuine
+dog clips were also rejected or uncertain. This is a fallible input check;
+the original affect benchmark scores remain ungated.
+
 Can a model infer affect-related information from a short dog vocalization, or is it mainly memorizing the dog, breed, recording source, or background? We will study audio-only prediction of **arousal** (low, medium, high) and **valence** (negative, neutral, positive) using the open EmotionalCanines dataset.
 
 We deliberately use the phrase **vocal affect recognition**, not “dog emotion translation.” The labels are human annotations derived from video context and observable behavior; they are not direct measurements of a dog's private emotional state and are not suitable for veterinary diagnosis.

@@ -10,6 +10,8 @@ REQUIRED_SOURCE = (
     'code/web_demo.py', 'code/final_model.py', 'code/baselines.py',
     'code/bioacoustic_baselines.py', 'code/pretrained_baselines.py',
     'code/improved_baselines.py', 'code/confidence.py',
+    'code/dog_audio_gate.py', 'code/fetch_dog_gate.py', 'requirements-gate.txt',
+    'web_demo/dog-audio-gate.js', 'web_demo/dog-gate-model.json', 'web_demo/dog-gate-policy.json',
     'web_demo/index.html', 'web_demo/app.js', 'web_demo/styles.css',
     'results/final_model/model_card.json', 'results/week6_aves_bio/run.json',
     'results/week6_improved_models/run.json',
@@ -39,7 +41,7 @@ def digest(path):
     return sha.hexdigest()
 
 
-def check(root=ROOT, profile='demo', bundle=None, model=None, config=None):
+def check(root=ROOT, profile='demo', bundle=None, model=None, config=None, dog_gate_dir=None):
     if profile not in ('source', 'demo'):
         raise ValueError('profile must be source or demo')
     root = Path(root)
@@ -85,6 +87,30 @@ def check(root=ROOT, profile='demo', bundle=None, model=None, config=None):
                 except OSError as error:
                     problem = str(error)
             record(f'AVES {name}:{path}', problem)
+        directory = Path(dog_gate_dir) if dog_gate_dir else local / 'yamnet'
+        try:
+            spec = json.loads((root / 'web_demo/dog-gate-model.json').read_text())
+            policy = json.loads((root / 'web_demo/dog-gate-policy.json').read_text())
+            record('sound-detector policy/model identity', None if policy['model_id'] == spec['model_id'] else 'model mismatch')
+            for name, expected_hash in spec['files'].items():
+                path = directory / name
+                problem = file_problem(path)
+                if problem is None and digest(path) != expected_hash:
+                    problem = 'SHA-256 does not match pinned sound detector'
+                record(f'sound detector:{path}', problem)
+            requirement = root / 'requirements-gate.txt'
+            for line in requirement.read_text().splitlines():
+                if not line.strip() or line.startswith('#'):
+                    continue
+                name, version = line.split('==')
+                try:
+                    found = metadata.version(name)
+                    problem = None if found == version else f'expected {version}; installed {found}'
+                except metadata.PackageNotFoundError:
+                    problem = f'not installed; run python -m pip install -r {requirement}'
+                record(f'dependency:{name}', problem)
+        except (OSError, ValueError, KeyError) as error:
+            record('sound-detector setup', str(error))
     return {'profile': profile, 'ok': all(item['ok'] for item in checks), 'checks': checks,
             'limitations': 'Offline file/dependency checks only. Does not load the model bundle, run inference, '
                            'verify a live tunnel, or reproduce scientific results. Start the server and try a WAV next.'}
@@ -96,8 +122,10 @@ def main():
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--model', type=Path)
     parser.add_argument('--config', type=Path)
+    parser.add_argument('--dog-gate-dir', type=Path)
     args = parser.parse_args()
-    report = check(profile=args.profile, bundle=args.bundle, model=args.model, config=args.config)
+    report = check(profile=args.profile, bundle=args.bundle, model=args.model, config=args.config,
+                   dog_gate_dir=args.dog_gate_dir)
     print(json.dumps(report, indent=2))
     return 0 if report['ok'] else 1
 

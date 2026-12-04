@@ -63,8 +63,9 @@ def decode_upload(data):
 
 
 class DemoServer(ThreadingHTTPServer):
-    def __init__(self, address, predictor):
+    def __init__(self, address, predictor, dog_detector):
         self.predictor = predictor
+        self.dog_detector = dog_detector
         self.inference_lock = Lock()
         self.request_slots = BoundedSemaphore(12)
         super().__init__(address, DemoHandler)
@@ -155,7 +156,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             if len(data) != size:
                 raise ValueError("The upload was interrupted. Try sending it again.")
             samples, duration, rate = decode_upload(data)
-            result = self.server.predictor(samples, breed)
+            from dog_audio_gate import gated_predict
+            result = gated_predict(samples, breed, self.server.dog_detector, self.server.predictor)
             result["recording"] = {"seconds": round(duration, 2), "sample_rate": rate}
         except TimeoutError:
             self.json_response(408, {"error": "The upload timed out. Try sending it again."})
@@ -183,19 +185,22 @@ def main():
     model_dir = ROOT / "results/local/models/aves"
     parser.add_argument("--model", type=Path, default=model_dir / "aves-base-bio.torchaudio.pt")
     parser.add_argument("--config", type=Path, default=model_dir / "aves-base-bio.torchaudio.model_config.json")
+    parser.add_argument("--dog-gate-dir", type=Path, default=ROOT / "results/local/yamnet")
     args = parser.parse_args()
     # Keep WAV validation, HTTP tests, and --help usable without loading the
     # full ML stack or any model weights.
     import torch
+    from dog_audio_gate import DogAudioGate
     from final_model import load_predictor, predict_audio
     print("Loading the frozen AVES-bio and acoustic models…", flush=True)
     torch.set_num_threads(min(4, torch.get_num_threads()))
+    detector = DogAudioGate(args.dog_gate_dir)
     bundle, encoder = load_predictor(args.bundle, args.model, args.config)
 
     def predictor(samples, breed):
         return predict_audio(samples, breed, bundle, encoder)
 
-    with DemoServer(("127.0.0.1", args.port), predictor) as server:
+    with DemoServer(("127.0.0.1", args.port), predictor, detector) as server:
         print(f"Bark Beyond Identity is ready at http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

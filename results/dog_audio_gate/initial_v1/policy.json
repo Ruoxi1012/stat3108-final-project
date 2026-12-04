@@ -1,0 +1,159 @@
+{
+  "model_id": "yamnet-audiomagic-f25b741",
+  "policy_id": "dog-gate-v1",
+  "dog_threshold": 0.05,
+  "dominance_ratio": 0.5,
+  "other_threshold": 0.3,
+  "selection": {
+    "development_dogs": 239,
+    "development_non_dogs": 40,
+    "rule": "max dog acceptance subject to empirical non-dog acceptance <= 0.05",
+    "selected_before_held_out_inference": true,
+    "candidates": [
+      {
+        "dog_threshold": 0.05,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.7866108786610879,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.05,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.7154811715481172,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.05,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.6150627615062761,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.05,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.1,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.7698744769874477,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.1,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.7154811715481172,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.1,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.6150627615062761,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.1,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.15,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.7615062761506276,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.15,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.7154811715481172,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.15,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.6150627615062761,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.15,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.2,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.7531380753138075,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.2,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.7112970711297071,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.2,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.6150627615062761,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.2,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.25,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.7405857740585774,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.25,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.7071129707112971,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.25,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.6108786610878661,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.25,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.3,
+        "dominance_ratio": 0.5,
+        "dog_acceptance": 0.702928870292887,
+        "non_dog_acceptance": 0.05
+      },
+      {
+        "dog_threshold": 0.3,
+        "dominance_ratio": 1.0,
+        "dog_acceptance": 0.6736401673640168,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.3,
+        "dominance_ratio": 1.5,
+        "dog_acceptance": 0.602510460251046,
+        "non_dog_acceptance": 0.0
+      },
+      {
+        "dog_threshold": 0.3,
+        "dominance_ratio": 2.0,
+        "dog_acceptance": 0.5188284518828452,
+        "non_dog_acceptance": 0.0
+      }
+    ]
+  }
+}
