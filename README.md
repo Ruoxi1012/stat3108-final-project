@@ -16,7 +16,7 @@ For a prerecorded clip, use **Upload a WAV instead**.
 GitHub Pages hosts the demo. The first analysis downloads about 200 MB of
 models, and your audio stays in your browser. See the
 [presentation](poster/bark_beyond_identity_final_presentation.pdf) and
-[two-page report](report/bark_beyond_identity_2page_report.pdf).
+[two-page report](report/zhao_zeng_bark_beyond_identity_2page_report.pdf).
 The [web demo source and setup guide](web_demo/README.md)
 explain how to run it locally.
 
