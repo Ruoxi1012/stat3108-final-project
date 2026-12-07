@@ -1,0 +1,133 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks,pdftitle={Bark Beyond Identity},pdfauthor={Ruoxi Zhao and Cici Zeng}]{hyperref}
+
+\title{Bark Beyond Identity: Auditing Cross-Dog Generalization in Canine Vocal Affect Recognition}
+\author{\IEEEauthorblockN{Ruoxi Zhao and Cici Zeng}
+\IEEEauthorblockA{Columbia University \\ STAT UN3108 Applied Deep Learning and AI \\ Fall 2026}}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+A dog vocalization can carry cues about its caller, recording conditions, and behavior. If the same dogs or recording sources recur across splits, a classifier may appear to generalize by exploiting those cues. Dang, Wang, Lekhak, and Zhu introduced EmotionalCanines, with 1,400 vocalization sequences from 199 Huskies and Shiba Inus, a video-based annotation protocol, and audio baselines evaluated on held-out dogs \cite{dang,data}. We ask how well audio predicts the resulting three-level arousal (low, medium, high) and valence (negative, neutral, positive) annotations under changes in dog, breed, and noise. The targets reflect human judgments of observable behavior and context.
+
+\section{Chosen Result}
+We revisit the MFCC--SVM row in Table~5 of EmotionalCanines \cite{dang}. On the official unseen-dog test, the paper reports Husky/Shiba accuracies of 49\%/46\% for arousal and 42\%/45\% for valence. This inexpensive baseline gives us a common reference for asking whether stronger representations, noise handling, or selective prediction make performance more dependable. We adapt the baseline, then extend the benchmark with cross-breed transfer, paired noise tests, and a validation-based abstention rule.
+
+\section{Methodology}
+\textit{Data and splits.} Exact decoded-audio hashes revealed five duplicate groups. Two crossed the published train/test boundary and three had conflicting labels. We excluded five training rows, leaving 1,195 eligible clips and keeping all 200 official test clips. Development used a fixed 956/239 fit/validation split stratified by breed and joint label. The release omits dog and source-video IDs within training, so this split is clip-level. The official partition is the benchmark's held-out-dog test.
+
+\textit{Models and metrics.} We compared majority and stratified-random controls, mel-frequency cepstral coefficient (MFCC) summaries with logistic regression and linear SVMs, and a small multi-task log-Mel CNN. We then extracted frozen wav2vec~2.0 and AVES-bio features \cite{wav,aves}. The final arousal head uses AVES-bio layer~6 mean and standard-deviation pooling, breed metadata, and a linear SVM. The final valence head uses ExtraTrees with MFCCs, multiscale log-Mel statistics, temporal features, and breed metadata. Development scores guided configuration selection before refitting. Macro~F1 averages class F1 equally. We also use accuracy for comparison with the source paper and paired clip-bootstrap intervals for score differences. Models and evaluation use PyTorch, TorchAudio, scikit-learn, NumPy, and SciPy \cite{tools,deps}.
+
+\textit{Stress tests and abstention.} We used linear MFCC--SVMs ($C=0.01$) for breed transfer, training on one breed at a time and testing on each breed. With the pooled classifier fixed, we mixed one ESC-50 wind recording \cite{esc} into each test clip at 10 and 0~dB signal-to-noise ratio and compared predictions against gain-matched references. An oracle enhancement control used the known added noise for spectral subtraction. A follow-up compared clean and noise-augmented training with disjoint noise recordings across fit, validation, and test \cite{aug}. In a separate frozen MFCC--SVM diagnostic, 119 validation clips fit the temperature and 120 selected an abstention threshold \cite{cal,sel}. The rule required at most 20\% observed error among at least 20 retained clips.
+
+\section{Results and Analysis}
+\textit{Clean test and model iteration.} Our single-breed MFCC--SVM reached 44\%/47\% arousal and 48\%/45\% valence accuracy for Husky/Shiba, within six percentage points of the corresponding source results. Our exact-duplicate exclusions and fixed linear classifier define a different training protocol. In pooled testing (Table~\ref{tab:models}), the three-seed CNN trailed MFCC--SVM on both targets. AVES-bio led arousal and richer acoustics with ExtraTrees led valence, but their paired gains versus MFCC--SVM had 95\% intervals of $[-0.025,0.113]$ and $[-0.033,0.137]$. An AVES-bio RBF-SVM selected by five-fold development CV reached 0.462 valence F1 on the official test, below ExtraTrees' 0.472. Development ranking did not carry over to the official split \cite{repo}.
+
+\begin{table}[!t]
+\caption{Pooled macro F1 on 200 official clips. CNN results are means across three seeds. Best observed scores are bold.}
+\label{tab:models}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & Arousal & Valence \\
+\midrule
+Stratified random (20 seeds) & 0.345 & 0.329 \\
+MFCC + linear SVM & 0.490 & 0.419 \\
+Small log-Mel CNN & 0.424 & 0.354 \\
+Frozen wav2vec 2.0 + SVM & 0.507 & 0.439 \\
+Frozen AVES-bio + linear SVM & \textbf{0.535} & 0.439 \\
+Rich acoustics + ExtraTrees (valence) & N/A & \textbf{0.472} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.56\textwidth}
+\centering
+\small\textbf{(a) Paired wind-noise experiment}\par\smallskip
+\begin{tikzpicture}[x=500pt,y=12pt,font=\footnotesize]
+\draw[black!55,dashed] (0,0) -- (0,5.2);
+\draw[black!65] (-.2,0) -- (.16,0);
+\foreach \tick/\ticktext in {-.2/{-0.2},-.1/{-0.1},0/0,.1/{+0.1}} {
+  \draw[black!65] (\tick,0) -- (\tick,-.22);
+  \node[below] at (\tick,-.22) {$\ticktext$};
+}
+% Pooled values from main: results/cici_stress_evaluation/paired_differences.csv.
+\foreach \row/\rowname/\estimate/\lower/\upper in {
+  5/{10 dB arousal}/-.028/-.094/.039,
+  4/{10 dB valence}/.009/-.058/.078,
+  3/{0 dB arousal}/-.094/-.158/-.029,
+  2/{0 dB valence}/-.117/-.187/-.048,
+  1/{0 dB valence, oracle}/.081/.018/.145} {
+  \node[anchor=east] at (-.206,\row) {\rowname};
+  \draw[blue!55!black,line width=.8pt] (\lower,\row) -- (\upper,\row);
+  \draw[blue!55!black,line width=.8pt] (\lower,\row-.19) -- (\lower,\row+.19);
+  \draw[blue!55!black,line width=.8pt] (\upper,\row-.19) -- (\upper,\row+.19);
+  \fill[blue!55!black] (\estimate,\row) circle[radius=2.1pt];
+}
+\node[below] at (-.02,-1.12) {Change in macro F1};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\textwidth}
+\centering
+\small\textbf{(b) Valence transfer across breeds}\par\smallskip
+\begin{tikzpicture}[x=56pt,y=21pt,font=\footnotesize]
+\node at (1,3.08) {Test breed};
+\node at (.5,2.61) {Husky};
+\node at (1.5,2.61) {Shiba Inu};
+\node[rotate=90] at (-.97,1.5) {Training breed};
+\node[anchor=east] at (-.07,2) {Husky};
+\node[anchor=east] at (-.07,1) {Shiba Inu};
+% Single-breed valence rows from main: results/cici_stress_evaluation/summary.csv.
+\foreach \col/\row/\score/\shading in {
+  0/2/{\textbf{0.469}}/22,1/2/0.297/6,
+  0/1/0.315/6,1/1/{\textbf{0.417}}/22} {
+  \fill[blue!\shading] (\col,\row-.5) rectangle (\col+1,\row+.5);
+  \node at (\col+.5,\row) {\score};
+}
+\draw[white,line width=1pt] (0,1.5) -- (2,1.5) (1,.5) -- (1,2.5);
+\node at (1,.17) {Macro F1};
+\end{tikzpicture}
+\end{minipage}
+\caption{MFCC--SVM stress tests on the official split \cite{stress}. (a) Wind rows show noisy minus matched clean F1 on 200 clips. The oracle row shows enhanced minus noisy valence F1 at 0~dB. Bars show paired 95\% clip-bootstrap intervals. (b) Each column uses 100 test clips. Bold diagonal cells show same-breed performance.}
+\label{fig:stress}
+\end{figure*}
+
+\textit{Breed and noise shifts.} Valence F1 fell from 0.469 on Husky-to-Husky to 0.297 on Husky-to-Shiba, and from 0.417 on Shiba-to-Shiba to 0.315 on Shiba-to-Husky (Fig.~\ref{fig:stress}b). Breed, source, and class proportions may all contribute. The pooled MFCC--SVM correctly identified just 29 of 67 medium-arousal clips, consistent with the difficulty of intermediate labels in the source paper's Fig.~3 \cite{dang}. At 0~dB wind, arousal F1 dropped by $0.094$ and valence by $0.117$. At 10~dB both intervals included zero. The oracle recovered 0.081 valence F1 at 0~dB when the noise profile was available (Fig.~\ref{fig:stress}a).
+
+\textit{Training for noise.} In the follow-up documented in open PR~\#8, augmenting training improved mean noisy arousal F1 from 0.356 to 0.445 across six conditions spanning held-out wind, rain, and engine recordings ($+0.089$, paired 95\% CI $[0.054,0.123]$). Mean noisy valence F1 moved from 0.406 to 0.396, and validation selected clean-only training for valence. This result applies to the MFCC--SVM experiment \cite{aug}.
+
+\textit{Confidence and demo coverage.} Temperature scaling increased official negative log-likelihood slightly for both targets. No validation threshold met the rule, yielding 0/200 retained clips per target. The browser demo separately uses YAMNet to screen audio before showing uncalibrated AVES-bio and ExtraTrees scores \cite{yam,gate}. Tightening the screen followed six false accepts in an earlier 40-clip check. The updated screen skipped 40/40 fresh non-dog clips and 53/200 genuine dog clips. These counts measure input coverage. The affect scores in Table~\ref{tab:models} use all official clips.
+
+\section{Reflections}
+Noise augmentation helped MFCC arousal on the tested recordings, while valence remained sensitive to breed transfer and scored highest with richer acoustic features on the clean benchmark. Repeated inspection of the official set makes the best scores exploratory. Clip-level intervals can miss correlation among recordings of the same dog.
+
+\newpage
+The narrow breed range and fair-to-moderate annotation agreement limit what a score can establish. A next study should collect independent recordings from more breeds with dog and source IDs, reserve a fresh grouped holdout, and evaluate noise handling and calibration for each final head before reporting coverage at a chosen error tolerance.
+
+\noindent\textbf{Project resources.} \href{https://ruoxi1012.github.io/stat3108-final-project/}{Live browser demo} and \href{https://github.com/Ruoxi1012/stat3108-final-project}{reproduction repository}.
+
+\noindent\textbf{AI acknowledgement.} OpenAI Codex assisted with coding.
+
+\begin{thebibliography}{99}
+\bibitem{dang} T. M. Dang, T. S. Wang, H. Lekhak, and K. Q. Zhu, ``EmotionalCanines: A dataset for analysis of arousal and valence in dog vocalization,'' in \emph{Proc. ACM Multimedia}, 2025, pp. 13281--13288, \href{https://doi.org/10.1145/3746027.3758286}{doi:10.1145/3746027.3758286}.
+\bibitem{data} T. M. Dang et al., \href{https://github.com/tmdang1101/EmotionalCanines/tree/6b73c5fce55fc132e97db6a76899f8594a955f59}{\emph{EmotionalCanines dataset}}, rev. 6b73c5f, 2025, CC BY-NC-SA 4.0.
+\bibitem{wav} A. Baevski, Y. Zhou, A. Mohamed, and M. Auli, ``wav2vec 2.0: A framework for self-supervised learning of speech representations,'' \emph{NeurIPS}, vol. 33, pp. 12449--12460, 2020.
+\bibitem{aves} M. Hagiwara, ``AVES: Animal vocalization encoder based on self-supervision,'' in \emph{Proc. ICASSP}, 2023, pp. 1--5, \href{https://doi.org/10.1109/ICASSP49357.2023.10095642}{doi:10.1109/ICASSP49357.2023.10095642}.
+\bibitem{tools} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011. A. Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' \emph{NeurIPS}, vol. 32, 2019.
+\bibitem{deps} \href{https://pytorch.org/audio/2.2.0/}{TorchAudio}, \href{https://numpy.org/}{NumPy}, \href{https://scipy.org/}{SciPy}, \href{https://joblib.readthedocs.io/}{Joblib}, and \href{https://matplotlib.org/}{Matplotlib}. Versions and setup are pinned in the \href{https://github.com/Ruoxi1012/stat3108-final-project/blob/18cece157adb0358e891291b2e5e058ddb8e102e/requirements.txt}{project requirements}.
+\bibitem{esc} K. J. Piczak, ``ESC: Dataset for environmental sound classification,'' in \emph{Proc. ACM Multimedia}, 2015, pp. 1015--1018, \href{https://doi.org/10.1145/2733373.2806390}{doi:10.1145/2733373.2806390}.
+\bibitem{aug} C. Zeng, \href{https://github.com/Ruoxi1012/stat3108-final-project/pull/8}{``Background-noise training experiment,''} project PR~\#8, \href{https://github.com/Ruoxi1012/stat3108-final-project/tree/ea74cb0d01bb415bd8d2dce09cb4892c05e8a688/results/cici_noise_augmentation}{rev. ea74cb0}, 2026.
+\bibitem{cal} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, vol. 70, 2017, pp. 1321--1330.
+\bibitem{sel} Y. Geifman and R. El-Yaniv, ``SelectiveNet: A deep neural network with an integrated reject option,'' in \emph{Proc. ICML}, vol. 97, 2019, pp. 2151--2159.
+\bibitem{repo} R. Zhao and C. Zeng, \href{https://github.com/Ruoxi1012/stat3108-final-project/tree/18cece157adb0358e891291b2e5e058ddb8e102e}{\emph{Bark Beyond Identity}}, GitHub, main rev. 18cece1, 2026.
+\bibitem{stress} C. Zeng, \href{https://github.com/Ruoxi1012/stat3108-final-project/tree/18cece157adb0358e891291b2e5e058ddb8e102e/results/cici_stress_evaluation}{``Reproduced breed-transfer and paired-wind evaluation,''} project results, 2026.
+\bibitem{yam} Google, \href{https://github.com/tensorflow/models/tree/master/research/audioset/yamnet}{\emph{YAMNet}}, TensorFlow Models, with \href{https://huggingface.co/audiomagic/yamnet-onnx/tree/f25b741c2f0bdc6d7e6db24b5fddda23347dbafd}{Audio Magic's ONNX conversion} and \href{https://onnxruntime.ai/docs/tutorials/web/}{ONNX Runtime Web} 1.22.0.
+\bibitem{gate} C. Zeng, \href{https://github.com/Ruoxi1012/stat3108-final-project/tree/18cece157adb0358e891291b2e5e058ddb8e102e/results/dog_audio_gate}{``Dog-audio check before affect prediction,''} project results, 2026.
+\end{thebibliography}
+
+\end{document}
