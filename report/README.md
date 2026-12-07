@@ -2,8 +2,7 @@
 
 The submission PDF is [zhao_zeng_bark_beyond_identity_2page_report.pdf](zhao_zeng_bark_beyond_identity_2page_report.pdf).
 It uses the IEEE conference template (10 pt, two columns) and is two pages
-including references. The earlier `bark_beyond_identity_2page_report` files
-are retained as drafts.
+including references.
 
 The report cites GitHub `main` at `18cece1` and identifies the noise-training
 experiment from open PR #8 at `ea74cb0`.
