@@ -26,13 +26,10 @@ best-point-estimate summary rather than a pristine held-out test claim.
 The bundle is generated under ignored `results/local/`; dataset audio, AVES
 weights, caches, and fitted estimators are not committed.
 
-```bash
-python code/final_model.py train \
-  --manifest results/local/audit/manifest.json \
-  --aves-cache results/local/aves_base_bio \
-  --acoustic-cache results/local/week3_features.npz \
-  --output results/local/final_model.joblib
-```
+Follow the [representation and bundle commands](../../code/README.md#reproduce-the-representation-comparisons-and-final-bundle).
+The training command checks that the AVES-bio and richer acoustic run records
+match the local manifest. Generate both records in your checkout and pass them
+with `--aves-run` and `--improved-run`.
 
 ## Predict one WAV
 

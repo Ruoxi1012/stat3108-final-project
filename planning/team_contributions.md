@@ -1,8 +1,21 @@
 # Team Responsibilities and Contribution Ledger
 
-Last updated: **2026-10-27**
+Last updated: **2026-12-07**
 
 This file makes individual ownership visible while preserving peer review and shared understanding. It records completed work using Git commit evidence and assigns the next concrete deliverables. Responsibilities may change through a reviewed pull request rather than silently.
+
+## Public submission history
+
+| Member | Milestone | Git evidence |
+| --- | --- | --- |
+| Ruoxi Zhao | October research questions, prior work, and evaluation design | [PR #2](https://github.com/Ruoxi1012/stat3108-final-project/pull/2) |
+| Ruoxi Zhao | October–November baselines, frozen representations, and model iterations | [Baseline results](https://github.com/Ruoxi1012/stat3108-final-project/commit/2108cfc) · [PR #5](https://github.com/Ruoxi1012/stat3108-final-project/pull/5) |
+| Ruoxi Zhao | December browser deployment and final report | [Pages deployment](https://github.com/Ruoxi1012/stat3108-final-project/commit/ea06285) · [PR #10](https://github.com/Ruoxi1012/stat3108-final-project/pull/10) |
+| Cici Zeng | October reproducible data audit and paired noise generation | [PR #3](https://github.com/Ruoxi1012/stat3108-final-project/pull/3) |
+| Cici Zeng | November calibration, abstention, and leakage checks | [PR #6](https://github.com/Ruoxi1012/stat3108-final-project/pull/6) |
+| Cici Zeng | December stress-test reproduction and dog-audio screening | [PR #7](https://github.com/Ruoxi1012/stat3108-final-project/pull/7) · [PR #9](https://github.com/Ruoxi1012/stat3108-final-project/pull/9) |
+
+The entries below preserve the earlier project checkpoints.
 
 ## Ruoxi Zhao
 

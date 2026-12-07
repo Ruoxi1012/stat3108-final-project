@@ -1,6 +1,87 @@
-# Cici's data audit and paired noise pipeline
+# Reproduction guide
 
 Implemented with AI assistance; both members should review and understand the code.
+
+## Reproduce the study
+
+Run from the repository root. Use Python 3.12 and install `requirements.txt`
+as shown in the [quick start](../README.md#reproduction-steps). CPU is sufficient
+for the core pipeline, including the small CNN and frozen encoders.
+Reserve a few GB for the environment, generated WAVs, and optional weights
+and caches. See the [data guide](../data/README.md) for download provenance.
+
+After retrieval and audit, run the following commands. Keep `results/local/audit`
+as the manifest directory and pick a new `run_root` for each rerun. Outputs go
+under ignored `results/local/` and paired audio under ignored `data/processed/`.
+
+```bash
+manifest=results/local/audit/manifest.json
+run_root=results/local/reproduction
+feature_cache="$run_root/week3_features.npz"
+
+python code/baselines.py --manifest "$manifest" --cache "$feature_cache" \
+  --output "$run_root/baselines" --split-seed 3108 --cnn-seeds 3108 3109 3110
+python code/stress_evaluation.py --manifest "$manifest" \
+  --audit results/local/audit/audit.json \
+  --noise data/external/esc50/1-137296-A-16.wav \
+  --cache "$feature_cache" --pairs-dir data/processed/reproduction-pairs \
+  --output "$run_root/stress" --seed 3108 --bootstrap-samples 5000
+python code/confidence_experiment.py --manifest "$manifest" --cache "$feature_cache" \
+  --local-output "$run_root/confidence-scores" --output "$run_root/confidence" \
+  --max-error 0.20 --min-retained 20
+```
+
+Use a fresh `--pairs-dir` when repeating the stress run. Compare
+`baselines/summary.csv`, `stress/summary.csv`, `stress/paired_differences.csv`,
+and `confidence/summary.csv` against the [checked-in baseline](../results/week3_baselines/README.md),
+[stress](../results/cici_stress_evaluation/README.md), and
+[confidence](../results/week6_confidence/README.md) records. Expect 0.490/0.419
+pooled MFCC–SVM macro F1 and 0/200 retained confidence predictions per target.
+To verify the saved stress metrics from the prediction table without downloading
+data, run `python -m unittest discover -s tests -p test_stress_results.py -v`.
+The full test suite also needs permission to bind to localhost.
+
+### Reproduce the representation comparisons and final bundle
+
+Use the same shell variables and manifest. wav2vec 2.0 downloads about
+360 MB through TorchAudio on first use. The AVES-bio weights are about
+369 MB. Both encoders are frozen, and the final estimator uses the run records
+generated from your own manifest, which includes local audio paths.
+
+```bash
+aves_dir=results/local/models/aves
+mkdir -p "$aves_dir"
+curl -fL --output "$aves_dir/aves-base-bio.torchaudio.pt" \
+  https://storage.googleapis.com/esp-public-files/ported_aves/aves-base-bio.torchaudio.pt
+curl -fL --output "$aves_dir/aves-base-bio.torchaudio.model_config.json" \
+  https://storage.googleapis.com/esp-public-files/ported_aves/aves-base-bio.torchaudio.model_config.json
+
+python code/improved_baselines.py --manifest "$manifest" --cache "$feature_cache" \
+  --output "$run_root/improved"
+python code/pretrained_baselines.py --manifest "$manifest" \
+  --week3-cache "$feature_cache" --cache "$run_root/wav2vec2_base" \
+  --output "$run_root/wav2vec"
+python code/bioacoustic_baselines.py --manifest "$manifest" \
+  --model "$aves_dir/aves-base-bio.torchaudio.pt" \
+  --config "$aves_dir/aves-base-bio.torchaudio.model_config.json" \
+  --week3-cache "$feature_cache" --cache "$run_root/aves_base_bio" \
+  --output "$run_root/aves"
+python code/final_selection.py --manifest "$manifest" --acoustic-cache "$feature_cache" \
+  --aves-cache "$run_root/aves_base_bio" --output "$run_root/final-selection"
+python code/final_model.py train --manifest "$manifest" \
+  --acoustic-cache "$feature_cache" --aves-cache "$run_root/aves_base_bio" \
+  --aves-run "$run_root/aves/run.json" --improved-run "$run_root/improved/run.json" \
+  --output results/local/final_model.joblib
+```
+
+See the [frozen-model record](../results/final_model/README.md) for expected
+AVES-bio arousal and ExtraTrees valence metrics and a one-WAV prediction
+command. Build to a fresh output path if a model bundle already exists.
+See the [web demo setup](../web_demo/README.md) for the YAMNet screen and
+browser deployment assets.
+
+The report's [additional noise-training experiment](https://github.com/Ruoxi1012/stat3108-final-project/tree/ea74cb0d01bb415bd8d2dce09cb4892c05e8a688/results/cici_noise_augmentation)
+has its own reproduction commands at the cited revision.
 
 ## Setup and verification
 
