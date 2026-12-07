@@ -16,7 +16,7 @@ REQUIRED_SOURCE = (
     'results/final_model/model_card.json', 'results/week6_aves_bio/run.json',
     'results/week6_improved_models/run.json',
     'poster/bark_beyond_identity_final_presentation.pdf',
-    'report/bark_beyond_identity_2page_report.pdf',
+    'report/zhao_zeng_bark_beyond_identity_2page_report.pdf',
 )
 
 
