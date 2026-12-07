@@ -8,7 +8,15 @@ Ruoxi Zhao and Cici Zeng · Columbia University · STAT UN3108 Applied Deep Lear
 
 ## Introduction
 
-How well can models predict arousal and valence from vocalizations of dogs they have never heard? We extend Dang et al.'s *EmotionalCanines* benchmark, which introduced behavior- and context-based annotations for 1,400 clips from 199 Siberian Huskies and Shiba Inus. Our empirical study evaluates cross-breed transfer, sensitivity to background noise, and whether validation-based abstention can identify dependable predictions. [EmotionalCanines paper](https://doi.org/10.1145/3746027.3758286)
+How well can models predict arousal and valence from vocalizations of dogs they have never heard? We extend Dang et al.'s *EmotionalCanines* benchmark, which introduced behavior- and context-based annotations for 1,400 clips from 199 Siberian Huskies and Shiba Inus. [EmotionalCanines paper](https://doi.org/10.1145/3746027.3758286)
+
+## Research contributions
+
+We extend the paper's MFCC + SVM baseline with three experiments that test where affect predictions break down.
+
+- **Generalization across dogs and breeds.** We audit the official held-out-dog split for exact audio overlap and test transfer in both breed directions. Valence macro F1 fell from **0.469 to 0.297** for the Husky-trained model and from **0.417 to 0.315** for the Shiba-trained model when tested on the other breed. [Breed-transfer results](results/cici_stress_evaluation/README.md#breed-transfer)
+- **Paired noise and enhancement tests.** We compare matched reference, wind-added, and enhanced versions of the same 200 clips. At 0 dB, macro F1 dropped by **0.094 for arousal** and **0.117 for valence**. An oracle enhancer given the added noise track recovered 0.081 valence F1 (paired 95% CI +0.018 to +0.145). [Paired wind results](results/cici_stress_evaluation/README.md#paired-wind-changes-pooled-official-test)
+- **Validation-based abstention.** We test whether a frozen MFCC–SVM can retain at least 20 validation clips at no more than 20% observed error. No confidence threshold qualified, so the policy retained **0 of 200** official test clips per target. Temperature scaling slightly worsened official negative log-likelihood. [Confidence results](results/week6_confidence/README.md)
 
 ## Live demo
 
@@ -59,11 +67,7 @@ The pinned release triggers audit exit code 1 for known duplicate and label issu
 
 On the same-breed official tests, our adapted MFCC–SVM reached 44%/51% arousal and 48%/42% valence accuracy for Husky/Shiba, calculated from the saved confusion matrices. All four scores are within six percentage points of Table 5 under our duplicate exclusions and fixed linear classifier. [Breed-specific metrics](results/cici_stress_evaluation/summary.csv) · [Report correction note](report/README.md#accuracy-correction)
 
-| Research question | Evidence |
-| --- | --- |
-| Do stronger models help on unseen dogs? | On 200 official clips, MFCC–SVM reached 0.490 arousal / 0.419 valence macro F1, ahead of the small CNN (0.424 / 0.354, averaged over three seeds). AVES-bio arousal (0.535) and acoustic ExtraTrees valence (0.472) led their targets. Both paired 95% gain intervals versus MFCC–SVM include zero. [Baselines](results/week3_baselines/README.md) · [Final models](results/final_model/README.md) |
-| What happens across breeds and under wind? | Valence macro F1 declined from 0.469 to 0.297 for the Husky-trained model and from 0.417 to 0.315 for the Shiba-trained model when tested on the other breed. At 0 dB wind, paired macro F1 dropped by 0.094 for arousal and 0.117 for valence. The oracle, given the added noise track, recovered 0.081 valence F1 (95% CI +0.018 to +0.145). [Paired evidence and predictions](results/cici_stress_evaluation/README.md) |
-| Could the model identify dependable predictions? | The frozen MFCC–SVM rule required at most 20% observed validation error among at least 20 retained clips. No threshold met both conditions. The resulting policy retained 0/200 clips per target, and temperature scaling slightly worsened official negative log-likelihood. [Confidence results](results/week6_confidence/README.md) |
+On 200 official clips, MFCC–SVM reached 0.490 arousal / 0.419 valence macro F1, ahead of the small CNN (0.424 / 0.354, averaged over three seeds). AVES-bio arousal (0.535) and acoustic ExtraTrees valence (0.472) led their targets. Both paired 95% gain intervals versus MFCC–SVM include zero. [Baselines](results/week3_baselines/README.md) · [Final models](results/final_model/README.md)
 
 The core rerun writes tables, confusion matrices, and paired comparisons under `results/local/`. The stress evaluation includes 4,400 prediction rows and 5,000 clip-bootstrap replicates. The separate [noise-augmentation follow-up](https://github.com/Ruoxi1012/stat3108-final-project/tree/ea74cb0d01bb415bd8d2dce09cb4892c05e8a688/results/cici_noise_augmentation) is archived at the revision cited in the report.
 
