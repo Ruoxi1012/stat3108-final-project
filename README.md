@@ -27,7 +27,9 @@ We revisit the MFCC + SVM row in [Table 5 of EmotionalCanines](https://kenzhu200
 | [results/](results/) | Metrics, per-clip stress-test predictions, calibration policies, and figures |
 | [poster/](poster/) and [report/](report/) | Presentation PDF, speaker notes, and final two-page report |
 | [research/](research/) and [tests/](tests/) | Prior work, study protocol, and tests |
-| [LICENSE](LICENSE) and [.gitignore](.gitignore) | Code-license file and exclusions for audio, weights, and local outputs |
+| [LICENSE](LICENSE) and [.gitignore](.gitignore) | MIT terms for original project code and exclusions for audio, weights, and local outputs |
+
+Third-party datasets, pretrained models, and dependencies retain their own licenses. See the [data guide](data/README.md) and [demo setup](web_demo/README.md) for attribution and terms.
 
 ## Investigation details
 
